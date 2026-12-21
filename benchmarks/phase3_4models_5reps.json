@@ -1,0 +1,1514 @@
+{
+  "timestamp_utc": "2026-12-21T04:55:59.0373314Z",
+  "protocol": {
+    "warmup_runs": 1,
+    "measured_reps": 5,
+    "threads": 4,
+    "max_ctx": 512,
+    "temperature": 0.0,
+    "max_sys_ram_pct": 70,
+    "zero_os_cache": true,
+    "core_version": "avx512-nvme-core v0.5.1 (AVX-512 VNNI)",
+    "vnni_self_test": {
+      "self_test": "PASS",
+      "avx512_vnni": true,
+      "q4_k_rel_err": 0.001042,
+      "q6_k_rel_err": 0.00234
+    }
+  },
+  "reference_llama_cpp_baseline_from_task1369": {
+    "binary": "llama-completion.exe 1.2.0-dev (b13559, -lm mmap, -t 4)",
+    "model": "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf (17.28 GB)",
+    "note": "Measured once in task-1369; not repeated 5x to avoid saturating Windows RAM to 98%.",
+    "load_wall_ms": 32517,
+    "reported_load_ms": 12091.1,
+    "prefill_tps": 3.23,
+    "decode_tps": 8.79,
+    "total_wall_ms": 47237,
+    "observed_sys_ram_pct": 98
+  },
+  "hardware_telemetry": {
+    "ram_before": {
+      "total_mb": 32145.4,
+      "free_mb": 22166.8,
+      "used_pct": 31.0
+    },
+    "ram_after": {
+      "total_mb": 32145.4,
+      "free_mb": 23935.5,
+      "used_pct": 25.5
+    },
+    "smart_before": {
+      "friendly_name": "KINGSTON SNV3S1000G",
+      "temperature_c": 64,
+      "wear_pct": 0
+    },
+    "smart_mid": {
+      "friendly_name": "KINGSTON SNV3S1000G",
+      "temperature_c": 68,
+      "wear_pct": 0
+    },
+    "smart_after": {
+      "friendly_name": "KINGSTON SNV3S1000G",
+      "temperature_c": 53,
+      "wear_pct": 0
+    }
+  },
+  "results": {
+    "moe1_qwen3_30b_lru_70pct": {
+      "label": "MoE #1 Qwen3-30B-A3B (17.28GB) — LRU @ 70% PC RAM cap",
+      "model": "Qwen3-Coder-30B-A3B-Instruct",
+      "arch": "qwen3moe",
+      "kind": "moe",
+      "runs_measured": 5,
+      "effective_budget_gb": 12.53,
+      "nvme_offload_pct": 29.4,
+      "sys_ram_after_pct": {
+        "count": 5,
+        "median": 62.8,
+        "iqr": 0.8,
+        "min": 60.5,
+        "max": 64.1,
+        "raw": [
+          64.1,
+          63.3,
+          62.5,
+          62.8,
+          60.5
+        ]
+      },
+      "load_ms": {
+        "count": 5,
+        "median": 606.9,
+        "iqr": 6.4,
+        "min": 592.8,
+        "max": 696.1,
+        "raw": [
+          696.1,
+          605.6,
+          606.9,
+          612.0,
+          592.8
+        ]
+      },
+      "wall_ms": {
+        "count": 5,
+        "median": 19644.9,
+        "iqr": 1520.2,
+        "min": 17856.4,
+        "max": 22221.2,
+        "raw": [
+          22221.2,
+          20299.8,
+          17856.4,
+          18779.6,
+          19644.9
+        ]
+      },
+      "ttft_ms": {
+        "count": 5,
+        "median": 11242.8,
+        "iqr": 1195.4,
+        "min": 10254.8,
+        "max": 11563.7,
+        "raw": [
+          11541.5,
+          11563.7,
+          10346.1,
+          10254.8,
+          11242.8
+        ]
+      },
+      "prefill_tps": {
+        "count": 5,
+        "median": 3.65,
+        "iqr": 0.41,
+        "min": 3.55,
+        "max": 4.0,
+        "raw": [
+          3.55,
+          3.55,
+          3.96,
+          4.0,
+          3.65
+        ]
+      },
+      "decode_tps": {
+        "count": 5,
+        "median": 4.91,
+        "iqr": 0.43,
+        "min": 4.59,
+        "max": 6.11,
+        "raw": [
+          4.91,
+          4.68,
+          6.11,
+          4.59,
+          5.11
+        ]
+      },
+      "nvme_mb_per_tok": {
+        "count": 5,
+        "median": 32.35,
+        "iqr": 0.0,
+        "min": 32.35,
+        "max": 32.35,
+        "raw": [
+          32.35,
+          32.35,
+          32.35,
+          32.35,
+          32.35
+        ]
+      },
+      "private_ram_mb": {
+        "count": 5,
+        "median": 12991.2,
+        "iqr": 279.9,
+        "min": 12547.1,
+        "max": 13038.4,
+        "raw": [
+          12741.1,
+          12547.1,
+          13038.4,
+          13021.0,
+          12991.2
+        ]
+      },
+      "peak_ws_mb": {
+        "count": 5,
+        "median": 10735.7,
+        "iqr": 0.3,
+        "min": 10735.6,
+        "max": 10735.9,
+        "raw": [
+          10735.7,
+          10735.9,
+          10735.6,
+          10735.9,
+          10735.6
+        ]
+      },
+      "sample_text": "1. **High-Speed Storage Integration**: NVMe caching leverages the ultra-fast PCIe 4.0/5.",
+      "decode_hit_pct": {
+        "count": 5,
+        "median": 96.93,
+        "iqr": 0.0,
+        "min": 96.93,
+        "max": 96.93,
+        "raw": [
+          96.93,
+          96.93,
+          96.93,
+          96.93,
+          96.93
+        ]
+      },
+      "prefill_nvme_mb": {
+        "count": 5,
+        "median": 9014.76,
+        "iqr": 0.0,
+        "min": 9014.76,
+        "max": 9014.76,
+        "raw": [
+          9014.76,
+          9014.76,
+          9014.76,
+          9014.76,
+          9014.76
+        ]
+      },
+      "prefetch_hits": 0,
+      "ram_slots": 4013,
+      "total_experts": 6144
+    },
+    "moe1_qwen3_30b_adaptive_70pct": {
+      "label": "MoE #1 Qwen3-30B-A3B (17.28GB) — Adaptive+Grouped @ 70% PC RAM cap",
+      "model": "Qwen3-Coder-30B-A3B-Instruct",
+      "arch": "qwen3moe",
+      "kind": "moe",
+      "runs_measured": 5,
+      "effective_budget_gb": 13.27,
+      "nvme_offload_pct": 25.1,
+      "sys_ram_after_pct": {
+        "count": 5,
+        "median": 61.3,
+        "iqr": 0.3,
+        "min": 61.1,
+        "max": 61.9,
+        "raw": [
+          61.1,
+          61.1,
+          61.4,
+          61.9,
+          61.3
+        ]
+      },
+      "load_ms": {
+        "count": 5,
+        "median": 609.0,
+        "iqr": 21.6,
+        "min": 605.9,
+        "max": 628.4,
+        "raw": [
+          606.3,
+          605.9,
+          609.0,
+          627.9,
+          628.4
+        ]
+      },
+      "wall_ms": {
+        "count": 5,
+        "median": 16821.0,
+        "iqr": 1027.9,
+        "min": 15139.0,
+        "max": 18870.7,
+        "raw": [
+          16569.0,
+          15139.0,
+          16821.0,
+          18870.7,
+          17596.9
+        ]
+      },
+      "ttft_ms": {
+        "count": 5,
+        "median": 9324.3,
+        "iqr": 589.7,
+        "min": 8292.2,
+        "max": 9809.1,
+        "raw": [
+          9324.3,
+          8292.2,
+          9019.9,
+          9809.1,
+          9609.6
+        ]
+      },
+      "prefill_tps": {
+        "count": 5,
+        "median": 4.4,
+        "iqr": 0.28,
+        "min": 4.18,
+        "max": 4.94,
+        "raw": [
+          4.4,
+          4.94,
+          4.55,
+          4.18,
+          4.27
+        ]
+      },
+      "decode_tps": {
+        "count": 5,
+        "median": 5.66,
+        "iqr": 1.14,
+        "min": 4.45,
+        "max": 6.78,
+        "raw": [
+          6.63,
+          6.78,
+          5.49,
+          4.45,
+          5.66
+        ]
+      },
+      "nvme_mb_per_tok": {
+        "count": 5,
+        "median": 32.44,
+        "iqr": 1.08,
+        "min": 31.97,
+        "max": 33.23,
+        "raw": [
+          32.44,
+          32.15,
+          33.23,
+          31.97,
+          33.23
+        ]
+      },
+      "private_ram_mb": {
+        "count": 5,
+        "median": 13501.3,
+        "iqr": 58.6,
+        "min": 13312.7,
+        "max": 13501.9,
+        "raw": [
+          13501.9,
+          13501.3,
+          13501.6,
+          13443.0,
+          13312.7
+        ]
+      },
+      "peak_ws_mb": {
+        "count": 5,
+        "median": 10761.2,
+        "iqr": 4.9,
+        "min": 10747.6,
+        "max": 10771.2,
+        "raw": [
+          10761.2,
+          10771.2,
+          10761.3,
+          10747.6,
+          10756.4
+        ]
+      },
+      "sample_text": "1. **High-Speed Storage Integration**: NVMe caching leverages the ultra-fast PCIe 4.0/5.",
+      "decode_hit_pct": {
+        "count": 5,
+        "median": 96.92,
+        "iqr": 0.1,
+        "min": 96.85,
+        "max": 96.97,
+        "raw": [
+          96.92,
+          96.95,
+          96.85,
+          96.97,
+          96.85
+        ]
+      },
+      "prefill_nvme_mb": {
+        "count": 5,
+        "median": 9034.11,
+        "iqr": 17.58,
+        "min": 9014.76,
+        "max": 9054.07,
+        "raw": [
+          9036.66,
+          9054.07,
+          9019.08,
+          9034.11,
+          9014.76
+        ]
+      },
+      "prefetch_hits": 0,
+      "ram_slots": 4271,
+      "total_experts": 6144
+    },
+    "moe1_qwen3_30b_adaptive_6gb": {
+      "label": "MoE #1 Qwen3-30B-A3B (17.28GB) — Adaptive @ 6GB Low-RAM NVMe-First",
+      "model": "Qwen3-Coder-30B-A3B-Instruct",
+      "arch": "qwen3moe",
+      "kind": "moe",
+      "runs_measured": 5,
+      "effective_budget_gb": 6.0,
+      "nvme_offload_pct": 66.9,
+      "sys_ram_after_pct": {
+        "count": 5,
+        "median": 45.6,
+        "iqr": 0.0,
+        "min": 45.6,
+        "max": 45.8,
+        "raw": [
+          45.6,
+          45.6,
+          45.6,
+          45.6,
+          45.8
+        ]
+      },
+      "load_ms": {
+        "count": 5,
+        "median": 610.9,
+        "iqr": 4.3,
+        "min": 609.7,
+        "max": 643.0,
+        "raw": [
+          614.5,
+          610.9,
+          610.2,
+          609.7,
+          643.0
+        ]
+      },
+      "wall_ms": {
+        "count": 5,
+        "median": 22074.3,
+        "iqr": 53.7,
+        "min": 21554.5,
+        "max": 22422.1,
+        "raw": [
+          22422.1,
+          22047.1,
+          22100.8,
+          22074.3,
+          21554.5
+        ]
+      },
+      "ttft_ms": {
+        "count": 5,
+        "median": 8896.4,
+        "iqr": 139.8,
+        "min": 8665.1,
+        "max": 9387.8,
+        "raw": [
+          9387.8,
+          8981.8,
+          8842.0,
+          8896.4,
+          8665.1
+        ]
+      },
+      "prefill_tps": {
+        "count": 5,
+        "median": 4.61,
+        "iqr": 0.08,
+        "min": 4.37,
+        "max": 4.73,
+        "raw": [
+          4.37,
+          4.56,
+          4.64,
+          4.61,
+          4.73
+        ]
+      },
+      "decode_tps": {
+        "count": 5,
+        "median": 2.35,
+        "iqr": 0.05,
+        "min": 2.3,
+        "max": 2.42,
+        "raw": [
+          2.37,
+          2.35,
+          2.3,
+          2.32,
+          2.42
+        ]
+      },
+      "nvme_mb_per_tok": {
+        "count": 5,
+        "median": 451.54,
+        "iqr": 8.2,
+        "min": 443.22,
+        "max": 452.95,
+        "raw": [
+          443.22,
+          444.18,
+          452.38,
+          452.95,
+          451.54
+        ]
+      },
+      "private_ram_mb": {
+        "count": 5,
+        "median": 6042.9,
+        "iqr": 0.3,
+        "min": 6042.7,
+        "max": 6043.2,
+        "raw": [
+          6042.9,
+          6043.0,
+          6043.2,
+          6042.7,
+          6042.7
+        ]
+      },
+      "peak_ws_mb": {
+        "count": 5,
+        "median": 5789.8,
+        "iqr": 2.4,
+        "min": 5788.1,
+        "max": 5793.6,
+        "raw": [
+          5793.6,
+          5788.1,
+          5789.7,
+          5792.1,
+          5789.8
+        ]
+      },
+      "sample_text": "1. **High-Speed Storage Integration**: NVMe caching leverages the ultra-fast PCIe 4.0/5.",
+      "decode_hit_pct": {
+        "count": 5,
+        "median": 59.86,
+        "iqr": 0.45,
+        "min": 59.64,
+        "max": 60.48,
+        "raw": [
+          60.48,
+          60.21,
+          59.64,
+          59.76,
+          59.86
+        ]
+      },
+      "prefill_nvme_mb": {
+        "count": 5,
+        "median": 9030.8,
+        "iqr": 15.42,
+        "min": 9016.15,
+        "max": 9051.91,
+        "raw": [
+          9030.8,
+          9016.15,
+          9043.29,
+          9051.91,
+          9027.87
+        ]
+      },
+      "prefetch_hits": 21,
+      "ram_slots": 1737,
+      "total_experts": 6144
+    },
+    "moe2_minicpm5_15b_adaptive_4gb": {
+      "label": "MoE #2 MiniCPM5-15B-A2.5B (8.49GB) — Adaptive @ 4GB NVMe-First",
+      "model": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+      "arch": "minicpm5_moe",
+      "kind": "moe",
+      "runs_measured": 5,
+      "effective_budget_gb": 4.0,
+      "nvme_offload_pct": 55.4,
+      "sys_ram_after_pct": {
+        "count": 5,
+        "median": 41.4,
+        "iqr": 2.5,
+        "min": 39.5,
+        "max": 42.6,
+        "raw": [
+          39.5,
+          39.8,
+          41.4,
+          42.3,
+          42.6
+        ]
+      },
+      "load_ms": {
+        "count": 5,
+        "median": 700.9,
+        "iqr": 86.2,
+        "min": 671.5,
+        "max": 2237.1,
+        "raw": [
+          671.5,
+          681.6,
+          700.9,
+          2237.1,
+          767.8
+        ]
+      },
+      "wall_ms": {
+        "count": 5,
+        "median": 13448.9,
+        "iqr": 3943.9,
+        "min": 12065.6,
+        "max": 26690.5,
+        "raw": [
+          12065.6,
+          12171.3,
+          13448.9,
+          26690.5,
+          16115.2
+        ]
+      },
+      "ttft_ms": {
+        "count": 5,
+        "median": 4674.8,
+        "iqr": 1042.6,
+        "min": 3597.1,
+        "max": 9154.4,
+        "raw": [
+          3597.1,
+          3655.2,
+          4674.8,
+          9154.4,
+          4697.8
+        ]
+      },
+      "prefill_tps": {
+        "count": 5,
+        "median": 2.78,
+        "iqr": 0.79,
+        "min": 1.42,
+        "max": 3.61,
+        "raw": [
+          3.61,
+          3.56,
+          2.78,
+          1.42,
+          2.77
+        ]
+      },
+      "decode_tps": {
+        "count": 5,
+        "median": 3.98,
+        "iqr": 1.31,
+        "min": 1.82,
+        "max": 4.16,
+        "raw": [
+          4.16,
+          4.12,
+          3.98,
+          1.82,
+          2.81
+        ]
+      },
+      "nvme_mb_per_tok": {
+        "count": 5,
+        "median": 183.6,
+        "iqr": 2.64,
+        "min": 181.54,
+        "max": 186.9,
+        "raw": [
+          183.6,
+          182.07,
+          181.54,
+          184.71,
+          186.9
+        ]
+      },
+      "private_ram_mb": {
+        "count": 5,
+        "median": 3985.8,
+        "iqr": 0.0,
+        "min": 3985.8,
+        "max": 3985.8,
+        "raw": [
+          3985.8,
+          3985.8,
+          3985.8,
+          3985.8,
+          3985.8
+        ]
+      },
+      "peak_ws_mb": {
+        "count": 5,
+        "median": 3807.2,
+        "iqr": 0.6,
+        "min": 3805.1,
+        "max": 3808.3,
+        "raw": [
+          3807.5,
+          3805.1,
+          3807.2,
+          3808.3,
+          3806.9
+        ]
+      },
+      "sample_text": " Ottawa. The capital of Australia is Canberra. The capital of Brazil is Brasília. The capital of China is Beijing.",
+      "decode_hit_pct": {
+        "count": 5,
+        "median": 78.19,
+        "iqr": 0.23,
+        "min": 77.79,
+        "max": 78.29,
+        "raw": [
+          78.19,
+          78.29,
+          78.21,
+          77.98,
+          77.79
+        ]
+      },
+      "prefill_nvme_mb": {
+        "count": 5,
+        "median": 3573.55,
+        "iqr": 14.63,
+        "min": 3566.5,
+        "max": 3587.77,
+        "raw": [
+          3568.71,
+          3583.34,
+          3566.5,
+          3587.77,
+          3573.55
+        ]
+      },
+      "prefetch_hits": 4,
+      "ram_slots": 1623,
+      "total_experts": 4320
+    },
+    "moe2_minicpm5_15b_adaptive_70pct": {
+      "label": "MoE #2 MiniCPM5-15B-A2.5B (8.49GB) — Adaptive @ 70% PC RAM cap",
+      "model": "MiniCPM5-15B-A2.5B-job1616654-iter000164",
+      "arch": "minicpm5_moe",
+      "kind": "moe",
+      "runs_measured": 5,
+      "effective_budget_gb": 12.0,
+      "nvme_offload_pct": 0.0,
+      "sys_ram_after_pct": {
+        "count": 5,
+        "median": 47.6,
+        "iqr": 0.2,
+        "min": 47.3,
+        "max": 47.9,
+        "raw": [
+          47.6,
+          47.9,
+          47.3,
+          47.4,
+          47.6
+        ]
+      },
+      "load_ms": {
+        "count": 5,
+        "median": 707.2,
+        "iqr": 29.2,
+        "min": 667.5,
+        "max": 759.3,
+        "raw": [
+          759.3,
+          715.3,
+          707.2,
+          667.5,
+          686.1
+        ]
+      },
+      "wall_ms": {
+        "count": 5,
+        "median": 11214.1,
+        "iqr": 752.4,
+        "min": 10370.5,
+        "max": 12818.1,
+        "raw": [
+          11714.3,
+          12818.1,
+          10370.5,
+          10961.9,
+          11214.1
+        ]
+      },
+      "ttft_ms": {
+        "count": 5,
+        "median": 3962.7,
+        "iqr": 454.4,
+        "min": 3549.6,
+        "max": 5177.1,
+        "raw": [
+          4370.3,
+          5177.1,
+          3549.6,
+          3915.9,
+          3962.7
+        ]
+      },
+      "prefill_tps": {
+        "count": 5,
+        "median": 3.28,
+        "iqr": 0.35,
+        "min": 2.51,
+        "max": 3.66,
+        "raw": [
+          2.97,
+          2.51,
+          3.66,
+          3.32,
+          3.28
+        ]
+      },
+      "decode_tps": {
+        "count": 5,
+        "median": 5.72,
+        "iqr": 0.15,
+        "min": 5.05,
+        "max": 6.28,
+        "raw": [
+          5.63,
+          5.05,
+          6.28,
+          5.72,
+          5.78
+        ]
+      },
+      "nvme_mb_per_tok": {
+        "count": 5,
+        "median": 39.66,
+        "iqr": 0.78,
+        "min": 39.35,
+        "max": 40.42,
+        "raw": [
+          39.35,
+          39.66,
+          39.37,
+          40.42,
+          40.15
+        ]
+      },
+      "private_ram_mb": {
+        "count": 5,
+        "median": 9296.1,
+        "iqr": 0.2,
+        "min": 9295.9,
+        "max": 9296.1,
+        "raw": [
+          9295.9,
+          9296.1,
+          9296.1,
+          9296.1,
+          9295.9
+        ]
+      },
+      "peak_ws_mb": {
+        "count": 5,
+        "median": 5319.4,
+        "iqr": 22.4,
+        "min": 5303.8,
+        "max": 5348.8,
+        "raw": [
+          5303.8,
+          5315.6,
+          5319.4,
+          5348.8,
+          5338.0
+        ]
+      },
+      "sample_text": " Ottawa. The capital of Australia is Canberra. The capital of Brazil is Brasília. The capital of China is Beijing.",
+      "decode_hit_pct": {
+        "count": 5,
+        "median": 94.99,
+        "iqr": 0.1,
+        "min": 94.9,
+        "max": 95.03,
+        "raw": [
+          95.03,
+          94.99,
+          95.03,
+          94.9,
+          94.93
+        ]
+      },
+      "prefill_nvme_mb": {
+        "count": 5,
+        "median": 3578.5,
+        "iqr": 11.07,
+        "min": 3563.36,
+        "max": 3583.34,
+        "raw": [
+          3563.36,
+          3567.94,
+          3578.5,
+          3583.34,
+          3579.01
+        ]
+      },
+      "prefetch_hits": 0,
+      "ram_slots": 4320,
+      "total_experts": 4320
+    },
+    "dense1_nanbeige_33b_std_70pct": {
+      "label": "Dense #1 Nanbeige-33B (18.67GB) — PingPong @ 70% PC cap (std)",
+      "model": "Nb43 Crack v2 Hf",
+      "arch": "llama",
+      "kind": "dense",
+      "runs_measured": 5,
+      "effective_budget_gb": 12.34,
+      "nvme_offload_pct": 40.9,
+      "sys_ram_after_pct": {
+        "count": 5,
+        "median": 66.7,
+        "iqr": 0.1,
+        "min": 66.5,
+        "max": 67.3,
+        "raw": [
+          66.7,
+          66.8,
+          66.5,
+          66.7,
+          67.3
+        ]
+      },
+      "load_ms": {
+        "count": 5,
+        "median": 8783.1,
+        "iqr": 25.3,
+        "min": 8757.8,
+        "max": 11237.7,
+        "raw": [
+          8804.3,
+          8779.0,
+          8783.1,
+          8757.8,
+          11237.7
+        ]
+      },
+      "wall_ms": {
+        "count": 5,
+        "median": 47683.1,
+        "iqr": 7918.5,
+        "min": 46402.0,
+        "max": 57009.6,
+        "raw": [
+          46402.0,
+          47290.2,
+          47683.1,
+          57009.6,
+          55208.7
+        ]
+      },
+      "ttft_ms": {
+        "count": 5,
+        "median": 12303.2,
+        "iqr": 540.0,
+        "min": 11358.6,
+        "max": 14654.5,
+        "raw": [
+          11358.6,
+          11811.6,
+          12351.6,
+          12303.2,
+          14654.5
+        ]
+      },
+      "prefill_tps": {
+        "count": 5,
+        "median": 1.3,
+        "iqr": 0.05,
+        "min": 1.09,
+        "max": 1.41,
+        "raw": [
+          1.41,
+          1.35,
+          1.3,
+          1.3,
+          1.09
+        ]
+      },
+      "decode_tps": {
+        "count": 5,
+        "median": 0.2,
+        "iqr": 0.01,
+        "min": 0.15,
+        "max": 0.21,
+        "raw": [
+          0.21,
+          0.2,
+          0.2,
+          0.15,
+          0.19
+        ]
+      },
+      "nvme_mb_per_tok": {
+        "count": 5,
+        "median": 7818.78,
+        "iqr": 0.0,
+        "min": 7818.78,
+        "max": 7818.78,
+        "raw": [
+          7818.78,
+          7818.78,
+          7818.78,
+          7818.78,
+          7818.78
+        ]
+      },
+      "private_ram_mb": {
+        "count": 5,
+        "median": 11628.9,
+        "iqr": 0.0,
+        "min": 11628.5,
+        "max": 11629.2,
+        "raw": [
+          11628.9,
+          11629.2,
+          11628.5,
+          11628.9,
+          11628.9
+        ]
+      },
+      "peak_ws_mb": {
+        "count": 5,
+        "median": 11615.5,
+        "iqr": 0.0,
+        "min": 11615.4,
+        "max": 11615.5,
+        "raw": [
+          11615.5,
+          11615.5,
+          11615.5,
+          11615.5,
+          11615.4
+        ]
+      },
+      "sample_text": " Ottawa. The capital of Australia",
+      "pinned_layers": 29,
+      "cold_nvme_layers": 23,
+      "spec_proposed": 0,
+      "spec_accepted": 0,
+      "decode_nvme_sweeps": 5,
+      "io_wait_sec_decode": {
+        "count": 5,
+        "median": 19.268,
+        "iqr": 1.628,
+        "min": 19.179,
+        "max": 28.648,
+        "raw": [
+          19.233,
+          19.268,
+          19.179,
+          28.648,
+          20.861
+        ]
+      }
+    },
+    "dense1_nanbeige_33b_spec4_70pct": {
+      "label": "Dense #1 Nanbeige-33B (18.67GB) — PingPong+SpecK4 @ 70% PC cap",
+      "model": "Nb43 Crack v2 Hf",
+      "arch": "llama",
+      "kind": "dense",
+      "runs_measured": 5,
+      "effective_budget_gb": 12.4,
+      "nvme_offload_pct": 40.9,
+      "sys_ram_after_pct": {
+        "count": 5,
+        "median": 66.2,
+        "iqr": 1.2,
+        "min": 62.7,
+        "max": 67.6,
+        "raw": [
+          66.6,
+          62.7,
+          66.2,
+          67.6,
+          65.4
+        ]
+      },
+      "load_ms": {
+        "count": 5,
+        "median": 9628.5,
+        "iqr": 838.2,
+        "min": 8810.3,
+        "max": 9747.8,
+        "raw": [
+          8869.2,
+          8810.3,
+          9747.8,
+          9707.4,
+          9628.5
+        ]
+      },
+      "wall_ms": {
+        "count": 5,
+        "median": 50903.7,
+        "iqr": 4099.8,
+        "min": 49209.7,
+        "max": 55161.8,
+        "raw": [
+          55161.8,
+          50903.7,
+          49209.7,
+          50408.7,
+          54508.5
+        ]
+      },
+      "ttft_ms": {
+        "count": 5,
+        "median": 21838.9,
+        "iqr": 2901.8,
+        "min": 20200.2,
+        "max": 24648.9,
+        "raw": [
+          24198.6,
+          21838.9,
+          20200.2,
+          21296.8,
+          24648.9
+        ]
+      },
+      "prefill_tps": {
+        "count": 5,
+        "median": 1.47,
+        "iqr": 0.18,
+        "min": 1.3,
+        "max": 1.58,
+        "raw": [
+          1.32,
+          1.47,
+          1.58,
+          1.5,
+          1.3
+        ]
+      },
+      "decode_tps": {
+        "count": 5,
+        "median": 0.83,
+        "iqr": 0.04,
+        "min": 0.75,
+        "max": 0.86,
+        "raw": [
+          0.75,
+          0.82,
+          0.86,
+          0.86,
+          0.83
+        ]
+      },
+      "nvme_mb_per_tok": {
+        "count": 5,
+        "median": 1365.44,
+        "iqr": 269.84,
+        "min": 1293.92,
+        "max": 1563.76,
+        "raw": [
+          1563.76,
+          1563.76,
+          1293.92,
+          1293.92,
+          1365.44
+        ]
+      },
+      "private_ram_mb": {
+        "count": 5,
+        "median": 12623.0,
+        "iqr": 1351.4,
+        "min": 11629.5,
+        "max": 12981.4,
+        "raw": [
+          11629.9,
+          11629.5,
+          12981.4,
+          12981.3,
+          12623.0
+        ]
+      },
+      "peak_ws_mb": {
+        "count": 5,
+        "median": 12613.4,
+        "iqr": 1349.1,
+        "min": 11621.9,
+        "max": 12971.1,
+        "raw": [
+          11621.9,
+          11621.9,
+          12971.0,
+          12971.1,
+          12613.4
+        ]
+      },
+      "sample_text": " AVX-512 Studio runs local AI models on Windows with bounded RAM",
+      "pinned_layers": 29,
+      "cold_nvme_layers": 23,
+      "spec_proposed": 12,
+      "spec_accepted": 12,
+      "decode_nvme_sweeps": 3,
+      "io_wait_sec_decode": {
+        "count": 5,
+        "median": 6.692,
+        "iqr": 0.955,
+        "min": 6.587,
+        "max": 8.126,
+        "raw": [
+          8.126,
+          7.546,
+          6.587,
+          6.591,
+          6.692
+        ]
+      }
+    },
+    "dense2_muse_30b_std_70pct": {
+      "label": "Dense #2 Muse-Glimmer-30B (14.61GB) — PingPong @ 70% PC cap (std)",
+      "model": "Muse-Glimmer-1.5-30B-INT4 Q4_K",
+      "arch": "muse-glimmer",
+      "kind": "dense",
+      "runs_measured": 5,
+      "effective_budget_gb": 13.94,
+      "nvme_offload_pct": 10.1,
+      "sys_ram_after_pct": {
+        "count": 5,
+        "median": 69.3,
+        "iqr": 0.8,
+        "min": 69.0,
+        "max": 70.5,
+        "raw": [
+          69.0,
+          70.5,
+          69.3,
+          69.9,
+          69.1
+        ]
+      },
+      "load_ms": {
+        "count": 5,
+        "median": 10664.2,
+        "iqr": 416.8,
+        "min": 10440.0,
+        "max": 11087.5,
+        "raw": [
+          10997.3,
+          11087.5,
+          10580.5,
+          10664.2,
+          10440.0
+        ]
+      },
+      "wall_ms": {
+        "count": 5,
+        "median": 32434.2,
+        "iqr": 2654.9,
+        "min": 31433.5,
+        "max": 37003.7,
+        "raw": [
+          31433.5,
+          34237.4,
+          37003.7,
+          31582.5,
+          32434.2
+        ]
+      },
+      "ttft_ms": {
+        "count": 5,
+        "median": 9100.2,
+        "iqr": 245.8,
+        "min": 8621.0,
+        "max": 9513.4,
+        "raw": [
+          9513.4,
+          9100.2,
+          9217.5,
+          8621.0,
+          8971.7
+        ]
+      },
+      "prefill_tps": {
+        "count": 5,
+        "median": 1.76,
+        "iqr": 0.04,
+        "min": 1.68,
+        "max": 1.86,
+        "raw": [
+          1.68,
+          1.76,
+          1.74,
+          1.86,
+          1.78
+        ]
+      },
+      "decode_tps": {
+        "count": 5,
+        "median": 0.79,
+        "iqr": 0.05,
+        "min": 0.61,
+        "max": 1.0,
+        "raw": [
+          1.0,
+          0.61,
+          0.79,
+          0.79,
+          0.74
+        ]
+      },
+      "nvme_mb_per_tok": {
+        "count": 5,
+        "median": 1557.75,
+        "iqr": 778.87,
+        "min": 778.88,
+        "max": 1817.38,
+        "raw": [
+          778.88,
+          778.88,
+          1557.75,
+          1557.75,
+          1817.38
+        ]
+      },
+      "private_ram_mb": {
+        "count": 5,
+        "median": 13343.0,
+        "iqr": 780.3,
+        "min": 13082.8,
+        "max": 14123.3,
+        "raw": [
+          14123.3,
+          14123.3,
+          13343.0,
+          13343.0,
+          13082.8
+        ]
+      },
+      "peak_ws_mb": {
+        "count": 5,
+        "median": 13319.0,
+        "iqr": 778.8,
+        "min": 13059.2,
+        "max": 14097.8,
+        "raw": [
+          14097.8,
+          14097.8,
+          13319.0,
+          13319.0,
+          13059.2
+        ]
+      },
+      "sample_text": " Ottawa. The capital of Australia",
+      "pinned_layers": 49,
+      "cold_nvme_layers": 3,
+      "spec_proposed": 0,
+      "spec_accepted": 0,
+      "decode_nvme_sweeps": 5,
+      "io_wait_sec_decode": {
+        "count": 5,
+        "median": 2.237,
+        "iqr": 0.387,
+        "min": 1.052,
+        "max": 3.574,
+        "raw": [
+          1.052,
+          3.574,
+          2.237,
+          2.17,
+          2.557
+        ]
+      }
+    },
+    "dense2_muse_30b_spec4_70pct": {
+      "label": "Dense #2 Muse-Glimmer-30B (14.61GB) — PingPong+SpecK4 @ 70% PC cap",
+      "model": "Muse-Glimmer-1.5-30B-INT4 Q4_K",
+      "arch": "muse-glimmer",
+      "kind": "dense",
+      "runs_measured": 5,
+      "effective_budget_gb": 13.71,
+      "nvme_offload_pct": 11.9,
+      "sys_ram_after_pct": {
+        "count": 5,
+        "median": 69.2,
+        "iqr": 0.2,
+        "min": 68.7,
+        "max": 69.4,
+        "raw": [
+          69.3,
+          68.7,
+          69.2,
+          69.1,
+          69.4
+        ]
+      },
+      "load_ms": {
+        "count": 5,
+        "median": 11092.5,
+        "iqr": 103.6,
+        "min": 11004.5,
+        "max": 11112.0,
+        "raw": [
+          11004.5,
+          11005.1,
+          11112.0,
+          11108.7,
+          11092.5
+        ]
+      },
+      "wall_ms": {
+        "count": 5,
+        "median": 43997.7,
+        "iqr": 799.8,
+        "min": 43009.0,
+        "max": 44158.0,
+        "raw": [
+          44030.6,
+          43997.7,
+          44158.0,
+          43009.0,
+          43230.8
+        ]
+      },
+      "ttft_ms": {
+        "count": 5,
+        "median": 16800.1,
+        "iqr": 878.4,
+        "min": 15304.7,
+        "max": 16938.2,
+        "raw": [
+          16938.2,
+          16800.1,
+          16929.3,
+          16050.9,
+          15304.7
+        ]
+      },
+      "prefill_tps": {
+        "count": 5,
+        "median": 1.79,
+        "iqr": 0.1,
+        "min": 1.77,
+        "max": 1.96,
+        "raw": [
+          1.77,
+          1.79,
+          1.77,
+          1.87,
+          1.96
+        ]
+      },
+      "decode_tps": {
+        "count": 5,
+        "median": 1.46,
+        "iqr": 0.03,
+        "min": 1.36,
+        "max": 1.49,
+        "raw": [
+          1.45,
+          1.48,
+          1.46,
+          1.49,
+          1.36
+        ]
+      },
+      "nvme_mb_per_tok": {
+        "count": 5,
+        "median": 155.78,
+        "iqr": 51.92,
+        "min": 155.78,
+        "max": 207.7,
+        "raw": [
+          207.7,
+          207.7,
+          155.78,
+          155.78,
+          155.78
+        ]
+      },
+      "private_ram_mb": {
+        "count": 5,
+        "median": 14128.1,
+        "iqr": 260.1,
+        "min": 13867.9,
+        "max": 14128.1,
+        "raw": [
+          13868.0,
+          13867.9,
+          14128.1,
+          14128.1,
+          14128.1
+        ]
+      },
+      "peak_ws_mb": {
+        "count": 5,
+        "median": 14102.5,
+        "iqr": 259.6,
+        "min": 13842.8,
+        "max": 14102.5,
+        "raw": [
+          13842.9,
+          13842.8,
+          14102.5,
+          14102.5,
+          14102.5
+        ]
+      },
+      "sample_text": " AVX-512 Studio runs local AI models on Windows with bounded RAM and NV",
+      "pinned_layers": 48,
+      "cold_nvme_layers": 4,
+      "spec_proposed": 12,
+      "spec_accepted": 12,
+      "decode_nvme_sweeps": 3,
+      "io_wait_sec_decode": {
+        "count": 5,
+        "median": 0.257,
+        "iqr": 0.029,
+        "min": 0.179,
+        "max": 0.383,
+        "raw": [
+          0.248,
+          0.383,
+          0.277,
+          0.257,
+          0.179
+        ]
+      }
+    }
+  }
+}

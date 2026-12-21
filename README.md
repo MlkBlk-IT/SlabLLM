@@ -1,0 +1,136 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg" width="100%" alt="SlabLLM v1.0 — Zero-OS-Cache Direct-I/O NVMe + Bounded-RAM LLM Runtime" />
+
+<br/>
+
+**[English](README.md) · [Français](README.fr.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks JSON](benchmarks/phase3_4models_5reps.json) · [Download Releases](https://github.com/MlkBlk-IT/SlabLLM/releases)**
+
+<p>
+  <a href="https://github.com/MlkBlk-IT/SlabLLM/releases"><img src="https://img.shields.io/github/v/release/MlkBlk-IT/SlabLLM?style=for-the-badge&labelColor=0b1f4d&color=34a853" alt="Release" /></a>
+  <a href="https://github.com/MlkBlk-IT/SlabLLM/actions"><img src="https://img.shields.io/github/actions/workflow/status/MlkBlk-IT/SlabLLM/ci.yml?style=for-the-badge&label=CI+Win%2FMac%2FLinux&labelColor=0b1f4d" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Binary-930_KB_%C2%B7_0_Deps-4285f4?style=for-the-badge&labelColor=0b1f4d" alt="930 KB Zero Dependencies" />
+  <img src="https://img.shields.io/badge/License-MIT-fbbc04?style=for-the-badge&labelColor=0b1f4d" alt="MIT License" />
+  <img src="https://img.shields.io/badge/CPU_Only_%C2%B7_0_GPU-ea4335?style=for-the-badge&labelColor=0b1f4d" alt="0 GPU" />
+</p>
+
+</div>
+
+---
+
+## The Problem SlabLLM Solves
+
+Try loading a **17–19 GB GGUF** model (`Qwen3-Coder-30B-A3B`, `Nanbeige-33B`, `Muse-Glimmer-30B`) on a normal **32 GB Windows laptop without a dedicated GPU**:
+
+- Standard `mmap` runtimes (`llama.cpp -lm mmap` + `REPACK=1`) silently fault the entire model into the OS Standby Page Cache on top of Windows + Chrome → **system RAM hits 98%**, apps stall, and cold load takes **32.5 seconds**.
+- Existing NVMe weight-streaming projects (`gdsllm`, `llm_upper`, `ntransformer`) all require an **NVIDIA CUDA GPU** (GPUDirect Storage / DirectStorage CUDA interop).
+
+**SlabLLM** is a **930 KB, zero-dependency, MIT-licensed CPU-first LLM runtime** (Windows AVX-512 VNNI · macOS Apple Silicon · Linux) that puts a **hard live ceiling on total PC RAM (e.g. `<= 70%`)**, completely bypasses the OS page cache (**`FILE_FLAG_NO_BUFFERING`** on Windows, **`F_NOCACHE`** on macOS, **`O_DIRECT`** on Linux), and streams cold MoE experts or Dense layers directly from your NVMe SSD.
+
+---
+
+## Verified Measured Benchmarks (0 GPU · 1 Warmup + 5 Repetitions)
+
+> **Test Rig (100% Real Hardware):** Dell Latitude 5420 · Intel Core `i7-1185G7` (4C/8T, AVX-512F + AVX-512 VNNI) · 32 GB DDR4-3200 (`31.39 GB` usable, **0 dedicated GPU**) · Kingston `SNV3S1000G` PCIe Gen3 NVMe · Windows 11 · `threads=4`, `max_ctx=512`, `temp=0`.  
+> **Thermal & Leak Proof:** Kingston NVMe SMART cooled **`64 °C → 68 °C → 53 °C` (`Wear 0%`)** across 54 consecutive inference runs; total PC RAM returned cleanly to **`25.5%`** on exit.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-benchmarks.svg" width="100%" alt="SlabLLM Measured 4-Model Benchmark Chart" />
+</p>
+
+| Model (Size on NVMe) | Mode / RAM Policy | Cold Load (ms) | Prefill (tok/s) | Decode (tok/s) | NVMe I/O (MB/tok) | Total PC RAM (Engine) | Cache / Verification |
+|---|---|---:|---:|---:|---:|---:|---|
+| *Ref: `llama.cpp b13559` (`Qwen3-30B`, 1 run)* | `-lm mmap` | `32,517` *(wall)* | `3.23` | `8.79` | *unbounded mmap* | **`98.0%`** *(saturated)* | `REPACK=1`, unbounded |
+| **Qwen3-Coder-30B-A3B** (`17.28 GB` MoE) | **`Adaptive+Grouped @ 70% Cap`** | **`609.0`** *(53×)* | **`4.40 ± 0.28`** *(+36%)* | **`5.66 ± 1.14`** *(max `6.78`)* | **`32.4`** | **`61.3%`** (`13.18 GB`) | **`96.9%` hit** |
+| **Qwen3-Coder-30B-A3B** (`17.28 GB` MoE) | `LRU @ 70% Cap` | `606.9` | `3.65 ± 0.41` | `4.91 ± 0.43` | `32.4` | **`62.8%`** (`12.69 GB`) | `96.9%` hit |
+| **Qwen3-Coder-30B-A3B** (`17.28 GB` MoE) | `Adaptive @ 6 GB Low-RAM` | `610.9` | `4.61 ± 0.08` | `2.35 ± 0.05` | `451.5` | **`45.6%`** (`5.90 GB`) | `59.9%` hit · `66.9%` on SSD |
+| **MiniCPM5-15B-A2.5B** (`8.49 GB` MoE) | `Adaptive @ 4 GB NVMe-First` | `700.9` | `2.78 ± 0.79` | `3.98 ± 1.31` | `183.6` | **`41.4%`** (`3.89 GB`) | `78.2%` hit · `55.4%` on SSD |
+| **MiniCPM5-15B-A2.5B** (`8.49 GB` MoE) | `Adaptive @ 70% Cap` | `707.2` | `3.28 ± 0.35` | **`5.72 ± 0.15`** | `39.7` | **`47.6%`** (`9.08 GB`) | **`95.0%` hit** |
+| **Nanbeige-4.3-33B** (`18.67 GB` **Dense**) | `PingPong @ 70% Cap` (std) | `8,783` | `1.30 ± 0.05` | `0.20 ± 0.01` | `7,818.8` | **`66.7%`** (`11.36 GB`) | `29/52` RAM · `23` SSD |
+| **Nanbeige-4.3-33B** (`18.67 GB` **Dense**) | **`PingPong + SpecK4 @ 70% Cap`** | `9,628` | `1.47 ± 0.18` | **`0.83 ± 0.04`** *(×4.15)* | **`1,365.4`** *(÷5.7)* | **`66.2%`** (`12.33 GB`) | **`12/12` lossless** |
+| **Muse-Glimmer-30B** (`14.61 GB` **Dense**) | `PingPong @ 70% Cap` (std) | `10,664` | `1.76 ± 0.04` | `0.79 ± 0.05` | `1,557.8` | **`69.3%`** (`13.03 GB`) | `49/52` RAM · `3` SSD |
+| **Muse-Glimmer-30B** (`14.61 GB` **Dense**) | **`PingPong + SpecK4 @ 70% Cap`** | `11,092` | `1.79 ± 0.10` | **`1.46 ± 0.03`** *(×1.85)* | **`155.8`** *(÷10)* | **`69.2%`** (`13.80 GB`) | **`12/12` lossless** |
+
+*Full raw per-run JSON: [`benchmarks/phase3_4models_5reps.json`](benchmarks/phase3_4models_5reps.json). Reproduce on your own machine with [`bench/run_benchmarks.ps1`](bench/run_benchmarks.ps1).*
+
+---
+
+## Real Proof Screenshots & Live MCP Tool Calling
+
+<p align="center">
+  <img src="screenshots/01-slabllm-live-ram-and-mcp.png" width="49%" alt="SlabLLM running 17.28 GB Qwen3-30B with bounded PC RAM and live MCP Tool Calling" />
+  <img src="screenshots/02-avx512-studio-slabllm-engine.png" width="49%" alt="SlabLLM integrated natively inside AVX-512 Studio Multi-Engine Manager" />
+</p>
+
+- **Verified End-to-End OpenAI + Live MCP Tool Call ([`benchmarks/mcp_tool_call_proof.json`](benchmarks/mcp_tool_call_proof.json)):** `slab-core serve` running `Qwen3-Coder-30B-A3B` (`17.28 GB`) at `--max-sys-ram-pct 70` emitted structured OpenAI `tool_calls` (`unified_memory_health({})`, **`650.8 ms` load**, **`6.31 tok/s` prefill**, **`67.8%` PC RAM**), queried the live local **Unified-Memory MCP (`:8767`, HTTP 200: `101/101` Qdrant-synced memories, `1.21 ms` p50)**, and synthesized the final health report on Turn 2 (**`95.6%` decode cache hit**, **`49.77 MB/tok` NVMe**, **`66.9%` PC RAM**).
+
+---
+
+## Key Innovations
+
+1. **Zero-OS-Cache Direct-I/O (`FILE_FLAG_NO_BUFFERING` / `F_NOCACHE` / `O_DIRECT`)** — Every pinned weight, on-demand `token_embd` row (`4 KB` read frees `700–980 MB` RAM!), cold dense layer, and MoE expert bypasses the OS Standby / Unified Buffer Cache. Zero double-buffering, zero surprise 98% RAM spikes.
+2. **Live System-RAM Guard (`--max-sys-ram-pct 70`)** — Queries live OS free RAM (`GlobalMemoryStatusEx` on Windows, `/proc/meminfo` on Linux, `sysctl` on macOS) before allocating the aligned slab so your OS always keeps `30%` free.
+3. **Adaptive MoE Expert Cache + Block-Grouped Prefill** — LFU-Decay + layer-weighted victim selection + Q=8 async Direct-I/O batching + grouping prompt tokens by shared expert ID (reading each activated expert at most once per layer → **+36% faster prefill than `llama.cpp b13559`** on `Qwen3-30B-A3B`).
+4. **Dense Models > RAM Without Magic Claims** — Double-buffered asynchronous Ping-Pong NVMe streaming overlapped with AVX-512 VNNI compute + **Lossless Prompt-Lookup Multi-Token Verification (`--speculate-k 4`)**: reads cold NVMe layers **once** to greedily verify up to `5` tokens simultaneously (**÷5.7 to ÷10 NVMe I/O per token, ×1.85 to ×4.15 decode speedup, bit-identical output**).
+5. **Hardware AVX-512 VNNI (`_mm512_dpbusd_epi32`) + Lock-Free Worker Pool** — `Q4_K × Q8_K` and `Q6_K × Q8_K` verified against scalar reference (`0.10%` and `0.23%` relative error via `slab-core self-test`), plus `F32`, `F16`, `BF16`, `Q4_0`, `Q5_0`, `Q8_0`, `Q5_K`.
+6. **Built-In OpenAI + MCP Tool-Calling Server (`slab-core serve`)** — Loopback-hardened HTTP/1.1 server (`GET /health`, `GET /v1/models`, `POST /v1/chat/completions` JSON & SSE) with native `<tool_call>` parsing into standard OpenAI `tool_calls`, verified live against **[Unified-Memory MCP](https://github.com/MlkBlk-IT/unified-agent-env)** and integrated as a first-class engine in **[AVX-512 Studio](https://github.com/MlkBlk-IT/AVX512-Studio)**.
+
+---
+
+## Quick Start
+
+### Option 1 — Download Prebuilt Binary (Windows x64 · macOS arm64 · Linux x64)
+Download the latest release from **[GitHub Releases](https://github.com/MlkBlk-IT/SlabLLM/releases)** and verify `SHA256SUMS.txt`.
+
+### Option 2 — Build from Source (Zero External Dependencies, ~15 Seconds)
+```bash
+git clone https://github.com/MlkBlk-IT/SlabLLM.git
+cd SlabLLM/crates/slab-core
+RUSTFLAGS="-C target-cpu=native" cargo build --release
+./target/release/slab-core self-test
+```
+
+### Run CLI Inference or Local OpenAI + MCP Server
+```bash
+# 1. Inspect any GGUF model & compute exact RAM / NVMe placement plan
+slab-core inspect Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf --ram-budget-gb 12.0
+
+# 2. Run a 17 GB MoE model strictly under 70% total PC RAM
+slab-core infer-moe Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf \
+  --prompt "Explain Direct-I/O NVMe caching in 3 bullets." \
+  --max-tokens 64 --max-sys-ram-pct 70 --mode adaptive --threads 4
+
+# 3. Run an 18.7 GB Dense model with Ping-Pong NVMe + Lossless Speculative Verification
+slab-core infer-dense Nanbeige4.3-33B-Q4_K_M.gguf \
+  --prompt "Summarize: ..." --max-tokens 64 --max-sys-ram-pct 70 --speculate-k 4 --threads 4
+
+# 4. Launch OpenAI-compatible + MCP Tool-Calling local server on 127.0.0.1:1236
+slab-core serve Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf --port 1236 --max-sys-ram-pct 70 --threads 4
+```
+
+---
+
+## Architecture Support & Transparent Roadmap
+
+### Supported Natively in `slab-core v1.0.0` (Verified Bit-Exact)
+- **Architectures (4):** `qwen3moe` (Qwen3 MoE), `minicpm5_moe` (MiniCPM5 MoE), `llama` (Llama / Nanbeige Dense), `muse-glimmer` (Muse-Glimmer Dense).
+- **Quantizations (9):** `F32`, `F16`, `BF16`, `Q4_0`, `Q5_0`, `Q8_0`, `Q4_K`, `Q5_K`, `Q6_K`.
+
+### Roadmap to Universal Open-Weight Coverage (`v1.1` → `v1.2`)
+Rather than manually rewriting 60+ rapidly evolving model graphs in Rust, **`v1.1`** brings the `SlabLLM` Direct-I/O + bounded-RAM allocator directly to an upstream **`ggml` / `llama.cpp` (MIT)** backend patch — unlocking **100% of open-weight families** (`Qwen`, `Meta Llama`, `GPT-OSS`, `Kimi`, `Mistral/Mixtral`, `DeepSeek V2/V3/R1`, `LFM2`, `GLM-4`, `Gemma 2/3/4`, `Inkling`, `Nemotron-H`, `Granite`, `Phi`, `Ernie`, `Laguna`, `MiniMax`) and **all quantizations including `MXFP4` and `IQ1..IQ4`** across **Windows AVX-512, macOS Metal/Apple Silicon, and Linux**.
+
+*(Inside **[AVX-512 Studio](https://github.com/MlkBlk-IT/AVX512-Studio)**, `SlabLLM` is already wired as a native `EngineAdapter` with automatic fallback to `llama.cpp` for models outside `v1.0`'s native list.)*
+
+---
+
+## Part of the MlkBlk-IT Unified Local-First AI Ecosystem
+
+- **[SlabLLM](https://github.com/MlkBlk-IT/SlabLLM)** *(MIT)* — Direct-I/O NVMe + Bounded-RAM CPU LLM Runtime (this repo)
+- **[AVX-512 Studio](https://github.com/MlkBlk-IT/AVX512-Studio)** — Windows Desktop AI Workstation & Always-On Gateway powered by SlabLLM
+- **[Unified Agent Environment](https://github.com/MlkBlk-IT/unified-agent-env)** — Smart MCP Router + Unified Memory Bus (`SQLite FTS5` + `Qdrant`)
+- **[ACT-AI](https://github.com/MlkBlk-IT/ACT-AI)** — Local AI Model Discovery, Hardware Fit & Supply-Chain Auditor (`Grade A–F`)
+- **[Aurora](https://github.com/MlkBlk-IT/aurora-android)** — Native Kotlin/Compose Android Client for Hermes Agent
+
+---
+
+<sub>Vision, systems architecture, orchestration & empirical verification by **Malik Belkacemi ([MlkBlk-IT](https://github.com/MlkBlk-IT))** — IT student in Montréal (`0 GPU`, `$0` budget, AI-assisted & benchmark-verified). MIT License.</sub>

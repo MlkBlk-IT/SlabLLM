@@ -1,0 +1,39 @@
+name: CI — Build & Self-Test (Windows, macOS, Linux)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64-avx512
+            os: windows-latest
+            rustflags: "-C target-feature=+avx2,+fma"
+            bin: slab-core.exe
+          - name: macos-arm64-apple-silicon
+            os: macos-14
+            rustflags: ""
+            bin: slab-core
+          - name: linux-x64
+            os: ubuntu-latest
+            rustflags: ""
+            bin: slab-core
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build slab-core (${{ matrix.name }})
+        working-directory: crates/slab-core
+        env:
+          RUSTFLAGS: ${{ matrix.rustflags }}
+        run: cargo build --release
+      - name: Run quant & VNNI self-test
+        working-directory: crates/slab-core
+        run: ./target/release/${{ matrix.bin }} self-test

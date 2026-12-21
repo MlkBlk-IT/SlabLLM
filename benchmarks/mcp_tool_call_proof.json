@@ -1,0 +1,68 @@
+{
+  "verified_at": "2026-12-21T05:20:33Z",
+  "engine": "slab-core v1.0.0",
+  "model": "Qwen3-Coder-30B-A3B-Instruct",
+  "model_file_gb": 17.28,
+  "max_sys_ram_pct": 70,
+  "health": {
+    "status": "ok",
+    "engine": "slab-core",
+    "version": "1.0.0",
+    "model": "Qwen3-Coder-30B-A3B-Instruct",
+    "arch": "qwen3moe",
+    "kind": "moe",
+    "max_sys_ram_pct": 70,
+    "sys_ram_used_pct": 26.5,
+    "sys_ram_total_mb": 32145.4,
+    "avx512_vnni": true
+  },
+  "turn1_request_user": "Check the live Unified-Memory MCP health right now using the tool, then report the exact memory count and status.",
+  "turn1_finish_reason": "tool_calls",
+  "turn1_tool_calls": [
+    {
+      "id": "call_slab_1797830382_0",
+      "type": "function",
+      "function": {
+        "name": "unified_memory_health",
+        "arguments": "{}"
+      }
+    }
+  ],
+  "turn1_wall_sec": 50.35,
+  "turn1_metrics": {
+    "load_ms": 650.8,
+    "ttft_ms": 37871.2,
+    "prefill_tps": 6.31,
+    "decode_tps": 2.15,
+    "decode_hit_pct": 90.79,
+    "nvme_mb_per_tok": 110.74,
+    "nvme_offload_pct": 23.5,
+    "sys_ram_pct": 67.8,
+    "private_ram_mb": 13894.6
+  },
+  "live_mcp_endpoint": "http://127.0.0.1:8767/health",
+  "live_mcp_http_status": 200,
+  "live_mcp_compact_payload": {
+    "ok": true,
+    "service": "unified-memory-mcp",
+    "memories": 101,
+    "qdrant_synced": 101,
+    "qdrant_up": true,
+    "recall_p50_ms": 1.21,
+    "host_ram_pct": 27.3
+  },
+  "turn2_finish_reason": "stop",
+  "turn2_final_answer": "## Unified-Memory MCP Health Report\n\n**Current Status:** Operational\n\n**Memory Count:** 101 memories\n\n**Detailed Metrics:**\n- Qdrant synced: 101/101 memories\n- Qdrant service status: Up\n- Recall",
+  "turn2_wall_sec": 51.06,
+  "turn2_metrics": {
+    "load_ms": 648.6,
+    "ttft_ms": 32924.7,
+    "prefill_tps": 5.28,
+    "decode_tps": 3.24,
+    "decode_hit_pct": 95.6,
+    "nvme_mb_per_tok": 49.77,
+    "nvme_offload_pct": 25.0,
+    "sys_ram_pct": 66.9,
+    "private_ram_mb": 13647.1
+  }
+}

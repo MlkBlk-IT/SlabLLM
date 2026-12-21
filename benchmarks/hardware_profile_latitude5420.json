@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-12-20 22:25:19 -05:00",
+  "host": {
+    "computerName": "TECH",
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "cpu": "11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz",
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  },
+  "smartBefore": {
+    "SABRENT": {
+      "wearPct": null,
+      "busType": "USB",
+      "sizeGB": 476.9,
+      "tempC": null,
+      "health": "Healthy"
+    },
+    "KINGSTON SNV3S1000G": {
+      "wearPct": 0,
+      "busType": "NVMe",
+      "sizeGB": 931.5,
+      "tempC": 40,
+      "health": "Healthy"
+    }
+  },
+  "smartAfter": {
+    "SABRENT": {
+      "wearPct": null,
+      "busType": "USB",
+      "sizeGB": 476.9,
+      "tempC": null,
+      "health": "Healthy"
+    },
+    "KINGSTON SNV3S1000G": {
+      "wearPct": 0,
+      "busType": "NVMe",
+      "sizeGB": 931.5,
+      "tempC": 60,
+      "health": "Healthy"
+    }
+  },
+  "measurements": {
+    "ram": {
+      "total_gb": 31.39,
+      "avail_gb": 20.15,
+      "used_pct": 35,
+      "read_1t_gbs": 19.07,
+      "read_4t_gbs": 34.47,
+      "read_8t_gbs": 35.35,
+      "checksum": 8155892502571122688
+    },
+    "ioring_capabilities": {
+      "available": true,
+      "max_version": 400,
+      "max_sq": 65536,
+      "max_cq": 131072,
+      "feature_flags": 2,
+      "um_emulation": false
+    },
+    "drive_d": {
+      "drive": "D",
+      "file": "D:\\AI\\mradermacher\\Nemotron-Labs-Cascade-3-30B-A3B-GGUF\\Nemotron-Labs-Cascade-3-30B-A3B.Q4_K_M.gguf",
+      "file_gb": 22.83,
+      "buffered_seq_4mb": {
+        "mb_s": 1652.2,
+        "p50_us": 1426.5,
+        "p95_us": 6874.2,
+        "bytes_read": 536870912,
+        "ops": 128
+      },
+      "nobuf_seq_4mb": {
+        "mb_s": 1804.94,
+        "p50_us": 2117.3,
+        "p95_us": 2963.7,
+        "bytes_read": 536870912,
+        "ops": 128
+      },
+      "nobuf_rand_256kb": {
+        "mb_s": 376.66,
+        "p50_us": 632.7,
+        "p95_us": 1043.7,
+        "bytes_read": 67108864,
+        "ops": 256
+      },
+      "nobuf_rand_1mb": {
+        "mb_s": 975.93,
+        "p50_us": 991.2,
+        "p95_us": 1354.2,
+        "bytes_read": 268435456,
+        "ops": 256
+      },
+      "nobuf_rand_4mb": {
+        "mb_s": 1586.95,
+        "p50_us": 2356.3,
+        "p95_us": 3803.5,
+        "bytes_read": 536870912,
+        "ops": 128
+      },
+      "nobuf_rand_16mb": {
+        "mb_s": 1761.42,
+        "p50_us": 7824.2,
+        "p95_us": 13065.8,
+        "bytes_read": 536870912,
+        "ops": 32
+      },
+      "overlapped_1mb_q4": {
+        "mb_s": 1771.93,
+        "p50_us": 2262.4,
+        "p95_us": 2953.9,
+        "bytes_read": 268435456,
+        "ops": 256
+      },
+      "overlapped_1mb_q8": {
+        "mb_s": 1850.29,
+        "p50_us": 4321.7,
+        "p95_us": 5185.0,
+        "bytes_read": 268435456,
+        "ops": 256
+      },
+      "overlapped_1mb_q16": {
+        "mb_s": 1833.75,
+        "p50_us": 8306.4,
+        "p95_us": 12144.0,
+        "bytes_read": 268435456,
+        "ops": 256
+      },
+      "ioring_1mb_q8": {
+        "mb_s": 1595.13,
+        "p50_us": 4936.3,
+        "p95_us": 5884.6,
+        "bytes_read": 268435456,
+        "ops": 256
+      },
+      "ioring_1mb_q16": {
+        "mb_s": 1698.35,
+        "p50_us": 9323.4,
+        "p95_us": 10994.8,
+        "bytes_read": 268435456,
+        "ops": 256
+      },
+      "sustained_5s_windows_mbs": [
+        1863.76,
+        1264.16,
+        1551.91,
+        1901.39,
+        1300.54,
+        1545.38
+      ]
+    },
+    "drive_e": {
+      "drive": "E",
+      "file": "E:\\ISO SERVEUR\\tiny11_25H2_jffeb9.iso",
+      "file_gb": 5.34,
+      "buffered_seq_4mb": {
+        "mb_s": 541.04,
+        "p50_us": 5443.5,
+        "p95_us": 13931.1,
+        "bytes_read": 536870912,
+        "ops": 128
+      },
+      "nobuf_seq_4mb": {
+        "mb_s": 955.23,
+        "p50_us": 4157.7,
+        "p95_us": 4232.5,
+        "bytes_read": 536870912,
+        "ops": 128
+      },
+      "nobuf_rand_256kb": {
+        "mb_s": 287.64,
+        "p50_us": 539.0,
+        "p95_us": 2320.4,
+        "bytes_read": 67108864,
+        "ops": 256
+      },
+      "nobuf_rand_1mb": {
+        "mb_s": 709.92,
+        "p50_us": 1308.9,
+        "p95_us": 1652.3,
+        "bytes_read": 268435456,
+        "ops": 256
+      },
+      "nobuf_rand_4mb": {
+        "mb_s": 913.58,
+        "p50_us": 4360.1,
+        "p95_us": 4522.9,
+        "bytes_read": 536870912,
+        "ops": 128
+      },
+      "nobuf_rand_16mb": {
+        "mb_s": 934.14,
+        "p50_us": 16824.7,
+        "p95_us": 18706.5,
+        "bytes_read": 536870912,
+        "ops": 32
+      },
+      "overlapped_1mb_q4": {
+        "mb_s": 774.28,
+        "p50_us": 5094.9,
+        "p95_us": 5540.0,
+        "bytes_read": 268435456,
+        "ops": 256
+      },
+      "overlapped_1mb_q8": {
+        "mb_s": 777.7,
+        "p50_us": 10190.7,
+        "p95_us": 11324.5,
+        "bytes_read": 268435456,
+        "ops": 256
+      },
+      "overlapped_1mb_q16": {
+        "mb_s": 872.49,
+        "p50_us": 16487.9,
+        "p95_us": 21373.2,
+        "bytes_read": 268435456,
+        "ops": 256
+      },
+      "ioring_1mb_q8": {
+        "mb_s": 950.68,
+        "p50_us": 8394.1,
+        "p95_us": 8668.1,
+        "bytes_read": 268435456,
+        "ops": 256
+      },
+      "ioring_1mb_q16": {
+        "mb_s": 958.32,
+        "p50_us": 16609.3,
+        "p95_us": 17739.0,
+        "bytes_read": 268435456,
+        "ops": 256
+      },
+      "sustained_5s_windows_mbs": [
+        942.59,
+        941.8,
+        946.89,
+        949.7
+      ]
+    },
+    "dual_drive_parallel": {
+      "d_solo_ov8_mbs": 1850.29,
+      "e_solo_ov8_mbs": 777.7,
+      "d_parallel_mbs": 374.39,
+      "e_parallel_mbs": 1008.57,
+      "combined_mbs": 1382.96,
+      "scaling_efficiency_pct": 52.6,
+      "gain_over_d_pct": -25.3,
+      "d_p50_us": 20744.8,
+      "e_p50_us": 7916.2
+    }
+  },
+  "recommended": {
+    "primaryDrive": "D",
+    "secondaryDrive": "E",
+    "bestExpertIoMode": "overlapped_1mb_q8",
+    "bestExpertIoMbs": 1850.29,
+    "dualDriveViable": false
+  }
+}

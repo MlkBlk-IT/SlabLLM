@@ -1,0 +1,22 @@
+# Build artifacts
+target/
+crates/*/target/
+crates/*/bin/*.exe
+crates/*/bin/*.pdb
+*.exe
+*.dll
+*.dylib
+*.so
+*.bak*
+
+# Models & user data (never commit weights or private DBs)
+*.gguf
+*.bin
+*.safetensors
+*.db
+*.sqlite*
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db

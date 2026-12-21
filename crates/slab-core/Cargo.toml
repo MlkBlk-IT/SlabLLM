@@ -1,0 +1,18 @@
+[package]
+name = "slab-core"
+version = "1.0.0"
+edition = "2021"
+authors = ["Malik Belkacemi <MlkBlk-IT@users.noreply.github.com>"]
+license = "MIT"
+description = "Zero-OS-Cache Direct-I/O NVMe + Bounded-RAM CPU LLM Inference Runtime (Windows AVX-512 VNNI, macOS Apple Silicon, Linux)"
+repository = "https://github.com/MlkBlk-IT/SlabLLM"
+
+[[bin]]
+name = "slab-core"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
