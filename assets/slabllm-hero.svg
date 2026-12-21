@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 360" width="1400" height="360" role="img" aria-labelledby="t d">
-  <title id="t">SlabLLM v1.0 — Zero-OS-Cache Direct-I/O NVMe + Bounded-RAM LLM Runtime</title>
-  <desc id="d">Run 30B+ MoE and Dense LLMs on a 32GB CPU-only laptop without saturating RAM. 61.3% PC RAM vs 98% mmap, 0.61s cold load, AVX-512 VNNI, Windows + macOS + Linux, MIT.</desc>
+  <title id="t">SlabLLM Engine v2.0 — Native ggml-slab NVMe Direct-I/O + Bounded-RAM Core</title>
+  <desc id="d">Run 30B+ MoE LLMs inside llama.cpp at 55.3% PC RAM vs 98.3% mmap, 5.23s cold load (5.8x), 10.51 tok/s warm, native AVX-512 VNNI, 1h NVMe KV-Cache TTL, MIT.</desc>
   <defs>
     <style>
       .flow1 { stroke-dasharray: 42 360; animation: flA 3.8s linear infinite; }
@@ -61,38 +61,38 @@
 
     <!-- Tier 2: Bounded Slab RAM -->
     <rect x="24" y="126" width="376" height="48" rx="12" fill="rgba(66,133,244,0.16)" stroke="rgba(66,133,244,0.55)" stroke-width="1.2"/>
-    <text x="40" y="147" font-size="13.5" font-weight="700" fill="#eaf1ff">Bounded Aligned Slab · Hard &lt;=70% PC RAM Cap</text>
-    <text x="40" y="164" font-size="11.5" fill="#cbd5e1">Adaptive LFU-Decay Cache (96.9% hit) + Ping-Pong Buffer</text>
+    <text x="40" y="147" font-size="13.5" font-weight="700" fill="#eaf1ff">Native ggml-slab Arena · --slab-moe-mb</text>
+    <text x="40" y="164" font-size="11.5" fill="#cbd5e1">LFU-Decay MoE Cache (76.3% hit) + Async OVERLAPPED Q=8</text>
 
     <line x1="212" y1="174" x2="212" y2="196" stroke="#34a853" stroke-width="2.2"/>
 
     <!-- Tier 3: Compute -->
     <rect x="24" y="196" width="376" height="40" rx="12" fill="rgba(52,168,83,0.16)" stroke="rgba(52,168,83,0.55)" stroke-width="1.2"/>
-    <text x="212" y="221" text-anchor="middle" font-size="13.5" font-weight="700" fill="#a8e6b7">AVX-512 VNNI · OpenAI / MCP Tool-Calling API</text>
+    <text x="212" y="221" text-anchor="middle" font-size="13.5" font-weight="700" fill="#a8e6b7">ggml-cpu AVX-512 VNNI · 1h KV TTL · /slab/stats</text>
   </g>
 
   <!-- Left Copy -->
   <g font-family="Inter,'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,Arial,sans-serif">
-    <rect x="88" y="48" width="446" height="34" rx="17" fill="rgba(52,168,83,0.14)" stroke="rgba(52,168,83,0.52)" stroke-width="1.2"/>
+    <rect x="88" y="48" width="490" height="34" rx="17" fill="rgba(52,168,83,0.14)" stroke="rgba(52,168,83,0.52)" stroke-width="1.2"/>
     <circle class="pulse" cx="112" cy="65" r="4.8" fill="#34a853"/>
-    <text x="128" y="70" font-size="13" font-weight="700" letter-spacing="1.6" fill="#a8e6b7">OPEN SOURCE MIT · 930 KB · ZERO DEPENDENCIES</text>
+    <text x="128" y="70" font-size="13" font-weight="700" letter-spacing="1.6" fill="#a8e6b7">SLABLLM ENGINE v2.0 · NATIVE ggml-slab CORE · MIT</text>
 
     <text x="88" y="164" font-size="84" font-weight="800" letter-spacing="-2.4" fill="#ffffff">Slab<tspan fill="#8ab4f8">LLM</tspan></text>
-    <text x="92" y="206" font-size="22" font-weight="500" fill="#cbd5e1">Direct-I/O NVMe + Bounded-RAM CPU LLM Runtime (Windows · macOS · Linux)</text>
-    <text x="92" y="236" font-size="16" font-weight="500" fill="#94a3b8">Run 30B+ MoE &amp; Dense GGUFs on a 0-GPU laptop without ever spiking RAM to 98%.</text>
+    <text x="92" y="206" font-size="22" font-weight="500" fill="#cbd5e1">NVMe Direct-I/O MoE Slab Cache inside ggml / llama.cpp (Win · Mac · Linux)</text>
+    <text x="92" y="236" font-size="16" font-weight="500" fill="#94a3b8">All llama.cpp families &amp; AVX-512 VNNI speed — without ever spiking PC RAM to 98%.</text>
 
     <!-- Verified Proof Pills -->
     <rect x="88" y="264" width="186" height="38" rx="19" fill="url(#glass)" stroke="rgba(52,168,83,0.55)" stroke-width="1.2"/>
-    <text x="181" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#a8e6b7">61.3% RAM vs 98%</text>
+    <text x="181" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#a8e6b7">55.3% RAM vs 98.3%</text>
 
     <rect x="286" y="264" width="182" height="38" rx="19" fill="url(#glass)" stroke="rgba(66,133,244,0.55)" stroke-width="1.2"/>
-    <text x="377" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#eaf1ff">0.61s Load (53x)</text>
+    <text x="377" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#eaf1ff">5.23s Load (5.8×)</text>
 
     <rect x="480" y="264" width="188" height="38" rx="19" fill="url(#glass)" stroke="rgba(251,188,4,0.55)" stroke-width="1.2"/>
-    <text x="574" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#fde68a">96.9% Expert Hit</text>
+    <text x="574" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#fde68a">10.51 t/s (30B MoE)</text>
 
     <rect x="680" y="264" width="194" height="38" rx="19" fill="url(#glass)" stroke="rgba(234,67,53,0.52)" stroke-width="1.2"/>
-    <text x="777" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#fca5a5">4 Models · 5-Rep IQR</text>
+    <text x="777" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#fca5a5">-13.49 GB RAM Saved</text>
 
     <text x="92" y="330" font-size="13" font-weight="600" letter-spacing="2" fill="#8fa8d8">BY MALIK BELKACEMI (MLKBLK-IT) · MONTRÉAL · POWERING AVX-512 STUDIO</text>
   </g>
