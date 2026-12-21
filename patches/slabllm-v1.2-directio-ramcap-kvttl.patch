@@ -1,0 +1,303 @@
+diff --git a/common/arg.cpp b/common/arg.cpp
+index 15c6fd6..eeb0f12 100644
+--- a/common/arg.cpp
++++ b/common/arg.cpp
+@@ -1752,6 +1752,16 @@ common_params_context common_params_parser_init(common_params & params, llama_ex
+             params.cache_disk_min_tokens = value;
+         }
+     ).set_env("LLAMA_ARG_CACHE_DISK_MIN_TOKENS").set_examples({LLAMA_EXAMPLE_SERVER}));
++    add_opt(common_arg(
++        {"--cache-disk-ttl"}, "N",
++        string_format("expire and prune disk prompt cache entries older than N seconds (default: %d, 0 = no expiry, e.g. 3600 = 1 hour)", params.cache_disk_ttl_sec),
++        [](common_params & params, int value) {
++            if (value < 0) {
++                throw std::invalid_argument("cache-disk-ttl must be non-negative");
++            }
++            params.cache_disk_ttl_sec = value;
++        }
++    ).set_env("LLAMA_ARG_CACHE_DISK_TTL").set_examples({LLAMA_EXAMPLE_SERVER}));
+     add_opt(common_arg(
+         {"-kvu", "--kv-unified"},
+         {"-no-kvu", "--no-kv-unified"},
+@@ -2742,6 +2752,24 @@ common_params_context common_params_parser_init(common_params & params, llama_ex
+             params.moe_cache_fit_keep.load_mode = true;
+         }
+     ).set_env("LLAMA_ARG_LOAD_MODE"));
++    add_opt(common_arg(
++        {"--max-sys-ram-pct"}, "PCT",
++        "live OS physical RAM ceiling in percent (0 = disabled, 20-98). When set and --load-mode is auto,\n"
++        "automatically switches to DirectIO (dio) before loading so the OS page cache cannot saturate RAM.",
++        [](common_params & params, int value) {
++            if (value != 0 && (value < 20 || value > 98)) {
++                throw std::invalid_argument("--max-sys-ram-pct must be 0 or between 20 and 98");
++            }
++            params.max_sys_ram_pct = value;
++        }
++    ).set_env("LLAMA_ARG_MAX_SYS_RAM_PCT"));
++    add_opt(common_arg(
++        {"--max-sys-ram-strict"},
++        "abort loading instead of warning when projected OS RAM usage exceeds --max-sys-ram-pct",
++        [](common_params & params) {
++            params.max_sys_ram_strict = true;
++        }
++    ).set_env("LLAMA_ARG_MAX_SYS_RAM_STRICT"));
+     add_opt(common_arg(
+         {"-lzm", "--lazy-mode"}, "MODE",
+         "on-demand reading of certain tensors, for example per-layer embeddings (default: auto)\n"
+diff --git a/common/common.cpp b/common/common.cpp
+index 7fd7cb1..078d231 100644
+--- a/common/common.cpp
++++ b/common/common.cpp
+@@ -37,6 +37,7 @@
+ #if defined(__APPLE__) && defined(__MACH__)
+ #include <sys/types.h>
+ #include <sys/sysctl.h>
++#include <mach/mach.h>
+ #endif
+ 
+ #if defined(_WIN32)
+@@ -1734,20 +1735,127 @@ void common_fit_apply(common_params & params, llama_model_params & mparams, llam
+         params.verbosity >= LOG_LEVEL_DEBUG ? GGML_LOG_LEVEL_DEBUG : GGML_LOG_LEVEL_ERROR);
+ }
+ 
++// SlabLLM v1.1.0: cross-platform live physical OS RAM query (bytes)
++static bool common_query_sys_ram(uint64_t & total_bytes, uint64_t & avail_bytes) {
++    total_bytes = 0;
++    avail_bytes = 0;
++#if defined(_WIN32)
++    MEMORYSTATUSEX ms{};
++    ms.dwLength = sizeof(ms);
++    if (GlobalMemoryStatusEx(&ms)) {
++        total_bytes = static_cast<uint64_t>(ms.ullTotalPhys);
++        avail_bytes = static_cast<uint64_t>(ms.ullAvailPhys);
++        return total_bytes > 0;
++    }
++    return false;
++#elif defined(__APPLE__) && defined(__MACH__)
++    int64_t mem_total = 0;
++    size_t len = sizeof(mem_total);
++    if (sysctlbyname("hw.memsize", &mem_total, &len, nullptr, 0) != 0 || mem_total <= 0) {
++        return false;
++    }
++    total_bytes = static_cast<uint64_t>(mem_total);
++    mach_msg_type_number_t count = HOST_VM_INFO64_COUNT;
++    vm_statistics64_data_t vmstat{};
++    if (host_statistics64(mach_host_self(), HOST_VM_INFO64, reinterpret_cast<host_info64_t>(&vmstat), &count) == KERN_SUCCESS) {
++        vm_size_t page_size = 4096;
++        host_page_size(mach_host_self(), &page_size);
++        avail_bytes = static_cast<uint64_t>(vmstat.free_count + vmstat.inactive_count) * static_cast<uint64_t>(page_size);
++        if (avail_bytes > total_bytes) {
++            avail_bytes = total_bytes;
++        }
++        return true;
++    }
++    return false;
++#elif defined(__linux__)
++    std::ifstream f("/proc/meminfo");
++    std::string key;
++    uint64_t val = 0;
++    std::string unit;
++    while (f >> key >> val >> unit) {
++        if (key == "MemTotal:") {
++            total_bytes = val * 1024ULL;
++        } else if (key == "MemAvailable:") {
++            avail_bytes = val * 1024ULL;
++        }
++    }
++    return total_bytes > 0;
++#else
++    return false;
++#endif
++}
++
++static uint64_t common_model_paths_size_bytes(const std::vector<std::string> & paths) {
++    uint64_t total = 0;
++    for (const auto & p : paths) {
++        if (p.empty()) {
++            continue;
++        }
++        std::error_code ec;
++        const auto sz = std::filesystem::file_size(p, ec);
++        if (!ec) {
++            total += static_cast<uint64_t>(sz);
++        }
++    }
++    return total;
++}
++
+ common_init_result::common_init_result(common_params & params, bool model_only) :
+     pimpl(new impl{}) {
+     common_moe_cache_fit(params);
+ 
++    uint64_t ram_total_before = 0;
++    uint64_t ram_avail_before = 0;
++    const auto model_paths = params.model.get_paths();
++    const bool have_ram_guard = (params.max_sys_ram_pct > 0) && common_query_sys_ram(ram_total_before, ram_avail_before);
++    if (have_ram_guard) {
++        const uint64_t model_bytes = common_model_paths_size_bytes(model_paths);
++        const uint64_t used_before = ram_total_before > ram_avail_before ? ram_total_before - ram_avail_before : 0;
++        const double   used_pct    = (100.0 * static_cast<double>(used_before)) / static_cast<double>(ram_total_before);
++        const double   proj_pct    = (100.0 * static_cast<double>(used_before + model_bytes)) / static_cast<double>(ram_total_before);
++        const double   cap_pct     = static_cast<double>(params.max_sys_ram_pct);
++        const double   GiB         = 1024.0 * 1024.0 * 1024.0;
++
++        COM_INF("slab-ram-guard: host %.1f/%.1f GiB used (%.1f%%), model %.2f GiB, projected %.1f%% (cap %.0f%%, load_mode=%s)\n",
++                used_before / GiB, ram_total_before / GiB, used_pct, model_bytes / GiB, proj_pct, cap_pct, llama_load_mode_name(params.load_mode));
++
++        if (params.load_mode == LLAMA_LOAD_MODE_AUTO && proj_pct > (cap_pct - 5.0)) {
++            params.load_mode = LLAMA_LOAD_MODE_DIRECT_IO;
++            COM_INF("slab-ram-guard: projected RAM %.1f%% near/above cap %.0f%% -> auto-switching load_mode to dio (DirectIO, zero OS page-cache bloat)\n",
++                    proj_pct, cap_pct);
++        }
++
++        if (proj_pct > cap_pct) {
++            if (params.max_sys_ram_strict) {
++                COM_ERR("slab-ram-guard: projected OS RAM %.1f%% exceeds --max-sys-ram-pct %.0f%% (use smaller quant, lower --ctx-size, or bounded NVMe slab via slab-core)\n", proj_pct, cap_pct);
++                return;
++            }
++            COM_WRN("slab-ram-guard: projected OS RAM %.1f%% exceeds --max-sys-ram-pct %.0f%% (use smaller quant, lower --ctx-size, or bounded NVMe slab via slab-core)\n", proj_pct, cap_pct);
++        }
++    }
++
+     auto mparams = common_model_params_to_llama(params);
+     auto cparams = common_context_params_to_llama(params);
+ 
+     common_fit_apply(params, mparams, cparams);
+ 
+-    llama_model * model = common_model_load(params.model.get_paths(), mparams);
++    llama_model * model = common_model_load(model_paths, mparams);
+     if (model == NULL) {
+         return;
+     }
+ 
++    if (have_ram_guard) {
++        uint64_t ram_total_after = 0;
++        uint64_t ram_avail_after = 0;
++        if (common_query_sys_ram(ram_total_after, ram_avail_after)) {
++            const uint64_t used_after = ram_total_after > ram_avail_after ? ram_total_after - ram_avail_after : 0;
++            const double   pct_after  = (100.0 * static_cast<double>(used_after)) / static_cast<double>(ram_total_after);
++            const double   GiB        = 1024.0 * 1024.0 * 1024.0;
++            COM_INF("slab-ram-guard: post-load OS RAM %.1f/%.1f GiB (%.1f%%, cap %.0f%%)\n",
++                    used_after / GiB, ram_total_after / GiB, pct_after, static_cast<double>(params.max_sys_ram_pct));
++        }
++    }
++
+     pimpl->model.reset(model);
+ 
+     if (model_only) {
+diff --git a/common/common.h b/common/common.h
+index 57c1e6f..6ac015a 100644
+--- a/common/common.h
++++ b/common/common.h
+@@ -520,6 +520,8 @@ struct common_params {
+ 
+     enum llama_split_mode split_mode = LLAMA_SPLIT_MODE_LAYER; // how to split the model across GPUs
+     enum llama_load_mode  load_mode  = LLAMA_LOAD_MODE_AUTO; // how to load the model
++    int32_t max_sys_ram_pct    = 0;     // SlabLLM v1.1.0: 0=off, [20..98]=live OS RAM cap (auto-switches AUTO->dio)
++    bool    max_sys_ram_strict = false; // SlabLLM v1.1.0: refuse load when projected OS RAM exceeds max_sys_ram_pct
+ 
+     enum llama_lazy_mode lazy_mode = LLAMA_LAZY_MODE_AUTO; // on-demand reading of tensors marked by the arch
+ 
+@@ -688,6 +690,7 @@ struct common_params {
+     std::string cache_disk_path;             // directory of the disk prompt cache, empty = disabled
+     int32_t cache_disk_max_size_mib = -1;       // -1 = no limit
+     int32_t cache_disk_min_tokens = 1024;          // shorter prompts are not saved to disk
++    int32_t cache_disk_ttl_sec = 0;                // SlabLLM v1.2: 0 = no expiry; >0 = expire & prune disk cache entries older than N seconds (e.g. 3600 = 1h)
+ 
+     // llama-connect params
+     bool        server_connect      = false;
+diff --git a/src/llama-mmap.cpp b/src/llama-mmap.cpp
+index 5f158b6..00acd2c 100644
+--- a/src/llama-mmap.cpp
++++ b/src/llama-mmap.cpp
+@@ -36,6 +36,7 @@
+ 
+ #if defined(__APPLE__)
+ #include <TargetConditionals.h>
++#include <fcntl.h>
+ #endif
+ 
+ #ifdef _WIN32
+@@ -414,6 +415,17 @@ struct llama_file::impl {
+         }
+ #endif
+         init_fp(mode);
++#if defined(__APPLE__)
++        // SlabLLM v1.1.0: enable real unbuffered reads on macOS Apple Silicon (F_NOCACHE)
++        if (use_direct_io && std::strcmp(mode, "rb") == 0 && fp != nullptr) {
++            if (fcntl(fileno(fp), F_NOCACHE, 1) == 0) {
++                LLAMA_LOG_INFO("%s: file '%s' opened with macOS F_NOCACHE (direct I/O)\n", __func__, fname.c_str());
++            } else {
++                LLAMA_LOG_WARN("Failed to set F_NOCACHE on '%s': %s. Falling back to buffered I/O\n",
++                               fname.c_str(), strerror(errno));
++            }
++        }
++#endif
+     }
+ 
+ #ifdef __linux__
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 7907794..1773041 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1795,7 +1795,11 @@ private:
+                 prompt_cache->disk = std::make_unique<server_prompt_cache_disk>(
+                         params_base.cache_disk_path, server_prompt_cache_disk_compat(params_base, id_tgt, id_dft), limit_size, mctx != nullptr);
+                 prompt_cache->disk->min_tokens = params_base.cache_disk_min_tokens;
++                prompt_cache->disk->ttl_sec    = params_base.cache_disk_ttl_sec;
+                 prompt_cache->disk->lora       = params_base.lora_adapters;
++                if (params_base.cache_disk_ttl_sec > 0) {
++                    SRV_INF("disk prompt cache TTL enabled: %d seconds\n", params_base.cache_disk_ttl_sec);
++                }
+             }
+         } else {
+             SRV_TRC("%s", "prompt cache is disabled - use `--cache-ram N` to enable it\n");
+diff --git a/tools/server/server-slot-sched.cpp b/tools/server/server-slot-sched.cpp
+index 4c5b980..a3908ed 100644
+--- a/tools/server/server-slot-sched.cpp
++++ b/tools/server/server-slot-sched.cpp
+@@ -216,6 +216,15 @@ void server_prompt_cache_disk::refresh() {
+         entry.size   = size_file;
+         entry.t_used = file.last_write_time(ec);
+ 
++        if (ttl_sec > 0 && !ec) {
++            const auto now = fs::file_time_type::clock::now();
++            const auto age_sec = std::chrono::duration_cast<std::chrono::seconds>(now - entry.t_used).count();
++            if (age_sec > ttl_sec) {
++                fs::remove(file.path(), ec);
++                continue;
++            }
++        }
++
+         if (string_starts_with(name, compat + "-")) {
+             const auto it = std::find_if(known.begin(), known.end(), [&entry](const auto & cur) {
+                 return cur.name == entry.name && cur.size == entry.size;
+@@ -470,7 +479,14 @@ server_prompt_cache_disk::entry_list::iterator server_prompt_cache_disk::find(co
+     auto   it_best       = entries.end();
+     size_t n_prefix_best = n_prefix_min + min_tokens;
+ 
++    const auto now = ttl_sec > 0 ? fs::file_time_type::clock::now() : fs::file_time_type{};
+     for (auto it = entries.begin(); it != entries.end(); ++it) {
++        if (ttl_sec > 0) {
++            const auto age_sec = std::chrono::duration_cast<std::chrono::seconds>(now - it->t_used).count();
++            if (age_sec > ttl_sec) {
++                continue;
++            }
++        }
+         const size_t n_cur = it->tokens.size();
+         if (n_cur == 0 || n_cur > n_tokens_max) {
+             continue;
+diff --git a/tools/server/server-slot-sched.h b/tools/server/server-slot-sched.h
+index 3b905ac..9be8fa0 100644
+--- a/tools/server/server-slot-sched.h
++++ b/tools/server/server-slot-sched.h
+@@ -120,6 +120,9 @@ struct server_prompt_cache_disk {
+     // shorter prompts are not saved, and a file is not read to gain fewer tokens than this
+     int32_t min_tokens = 0;
+ 
++    // SlabLLM v1.2: 0 = no expiry; >0 = expire and prune disk cache files older than ttl_sec seconds
++    int32_t ttl_sec = 0;
++
+     // the lora config at startup, the disk only holds the states made with it
+     std::vector<common_adapter_lora_info> lora;
+ 

@@ -1,0 +1,269 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M (17.28 GiB, 48L x 128E top-8)",
+  "timestamp": "2026-12-21 04:48:46",
+  "slabllm_v2_4gb": {
+    "label": "SlabLLM Engine v2.0 (4 GB MoE Slab Cache)",
+    "flags": [
+      "--slab-moe-mb",
+      "4096",
+      "--max-sys-ram-pct",
+      "70"
+    ],
+    "load_s": 3.45,
+    "ram_before": {
+      "used_gb": 8.09,
+      "total_gb": 31.39,
+      "pct": 25.8
+    },
+    "ram_after_load": {
+      "used_gb": 11.23,
+      "total_gb": 31.39,
+      "pct": 35.8
+    },
+    "proc_rss_after_load_gb": 3.15,
+    "runs": [
+      {
+        "run": 1,
+        "wall_s": 48.27,
+        "prompt_tps": 6.6,
+        "decode_tps": 1.71,
+        "cached_tokens": 0,
+        "predicted_n": 66,
+        "sys_ram": {
+          "used_gb": 12.88,
+          "total_gb": 31.39,
+          "pct": 41.0
+        },
+        "proc_rss_gb": 4.85,
+        "output_preview": "The capital of Australia is Canberra.\n\nNVMe Direct-I/O prevents Windows OS page-cache bloat because it bypasses the OS page cache entirely, allowing the application to manage memory directly without the OS automatically "
+      },
+      {
+        "run": 2,
+        "wall_s": 61.98,
+        "prompt_tps": 4.24,
+        "decode_tps": 1.59,
+        "cached_tokens": 24,
+        "predicted_n": 90,
+        "sys_ram": {
+          "used_gb": 13.03,
+          "total_gb": 31.39,
+          "pct": 41.5
+        },
+        "proc_rss_gb": 5.03,
+        "output_preview": "```python\ndef is_prime(n: int) -> bool:\n    \"\"\"Check if a number is prime.\"\"\"\n    if n < 2: return False\n    if n == 2: return True\n    if n % 2 == 0: return False\n    for i in range(3, int(n**0.5) + 1, 2):\n        if n "
+      },
+      {
+        "run": 3,
+        "wall_s": 42.98,
+        "prompt_tps": 1.92,
+        "decode_tps": 1.23,
+        "cached_tokens": 67,
+        "predicted_n": 53,
+        "sys_ram": {
+          "used_gb": 13.0,
+          "total_gb": 31.39,
+          "pct": 41.4
+        },
+        "proc_rss_gb": 5.04,
+        "output_preview": "The capital of Australia is Canberra.\n\nNVMe Direct-I/O prevents Windows OS page-cache bloat because it bypasses the OS page cache entirely, allowing the application to manage memory directly without polluting the system'"
+      }
+    ],
+    "slab_stats": {
+      "engine": "SlabLLM Engine v2.0",
+      "enabled": true,
+      "ram_budget_mb": 4096,
+      "ram_used_mb": 4094.99609375,
+      "total_slots": 3307,
+      "used_slots": 3307,
+      "registered_tensors": 144,
+      "total_virtual_mb": 16740.0,
+      "cache_hits": 102860,
+      "cache_misses": 158965,
+      "prefetch_hits": 142295,
+      "hit_rate_pct": 39.285782488303255,
+      "nvme_read_mb": 145752.91796875,
+      "nvme_read_ms": 467331.2199000061,
+      "nvme_bw_mb_s": 311.88354589264645
+    },
+    "kv_flush": {
+      "flushed": true
+    },
+    "kv_cache_files_after_flush": 2
+  },
+  "llamacpp_standard": {
+    "label": "Standard llama.cpp (mmap baseline)",
+    "flags": [
+      "--slab-moe-mb",
+      "0"
+    ],
+    "load_s": 30.25,
+    "ram_before": {
+      "used_gb": 7.96,
+      "total_gb": 31.39,
+      "pct": 25.3
+    },
+    "ram_after_load": {
+      "used_gb": 30.85,
+      "total_gb": 31.39,
+      "pct": 98.3
+    },
+    "proc_rss_after_load_gb": 24.12,
+    "runs": [
+      {
+        "run": 1,
+        "wall_s": 17.64,
+        "prompt_tps": 5.93,
+        "decode_tps": 10.74,
+        "cached_tokens": 0,
+        "predicted_n": 67,
+        "sys_ram": {
+          "used_gb": 30.06,
+          "total_gb": 31.39,
+          "pct": 95.7
+        },
+        "proc_rss_gb": 22.99,
+        "output_preview": "The capital of Australia is Canberra.\n\nNVMe Direct-I/O prevents Windows OS page-cache bloat by bypassing the OS page cache entirely, allowing the 30B MoE model to access storage directly without polluting the 32GB RAM wi"
+      },
+      {
+        "run": 2,
+        "wall_s": 10.97,
+        "prompt_tps": 10.69,
+        "decode_tps": 10.45,
+        "cached_tokens": 24,
+        "predicted_n": 90,
+        "sys_ram": {
+          "used_gb": 30.83,
+          "total_gb": 31.39,
+          "pct": 98.2
+        },
+        "proc_rss_gb": 24.51,
+        "output_preview": "```python\ndef is_prime(n: int) -> bool:\n    \"\"\"Check if a number is prime.\"\"\"\n    if n < 2: return False\n    if n == 2: return True\n    if n % 2 == 0: return False\n    for i in range(3, int(n**0.5) + 1, 2):\n        if n "
+      },
+      {
+        "run": 3,
+        "wall_s": 5.13,
+        "prompt_tps": 13.18,
+        "decode_tps": 12.77,
+        "cached_tokens": 67,
+        "predicted_n": 65,
+        "sys_ram": {
+          "used_gb": 30.86,
+          "total_gb": 31.39,
+          "pct": 98.3
+        },
+        "proc_rss_gb": 24.54,
+        "output_preview": "The capital of Australia is Canberra.\n\nNVMe Direct-I/O prevents Windows OS page-cache bloat because it bypasses the OS page cache entirely, allowing the application to manage memory directly without the OS automatically "
+      }
+    ],
+    "slab_stats": {
+      "engine": "SlabLLM Engine v2.0",
+      "enabled": false,
+      "ram_budget_mb": 0,
+      "ram_used_mb": 0.0,
+      "total_slots": 0,
+      "used_slots": 0,
+      "registered_tensors": 0,
+      "total_virtual_mb": 0.0,
+      "cache_hits": 0,
+      "cache_misses": 0,
+      "prefetch_hits": 0,
+      "hit_rate_pct": 0.0,
+      "nvme_read_mb": 0.0,
+      "nvme_read_ms": 0.0,
+      "nvme_bw_mb_s": 0.0
+    },
+    "kv_flush": {
+      "flushed": true
+    },
+    "kv_cache_files_after_flush": 2
+  },
+  "slabllm_v2_12gb": {
+    "label": "SlabLLM Engine v2.0 (12 GB MoE Slab Cache)",
+    "flags": [
+      "--slab-moe-mb",
+      "12288",
+      "--max-sys-ram-pct",
+      "75"
+    ],
+    "load_s": 5.23,
+    "ram_before": {
+      "used_gb": 6.74,
+      "total_gb": 31.39,
+      "pct": 21.5
+    },
+    "ram_after_load": {
+      "used_gb": 9.83,
+      "total_gb": 31.39,
+      "pct": 31.3
+    },
+    "proc_rss_after_load_gb": 3.15,
+    "runs": [
+      {
+        "run": 1,
+        "wall_s": 17.47,
+        "prompt_tps": 6.81,
+        "decode_tps": 8.69,
+        "cached_tokens": 0,
+        "predicted_n": 66,
+        "sys_ram": {
+          "used_gb": 17.18,
+          "total_gb": 31.39,
+          "pct": 54.7
+        },
+        "proc_rss_gb": 10.49,
+        "output_preview": "The capital of Australia is Canberra.\n\nNVMe Direct-I/O prevents Windows OS page-cache bloat because it bypasses the OS page cache entirely, allowing the application to manage memory directly without the OS automatically "
+      },
+      {
+        "run": 2,
+        "wall_s": 50.41,
+        "prompt_tps": 8.63,
+        "decode_tps": 1.88,
+        "cached_tokens": 24,
+        "predicted_n": 90,
+        "sys_ram": {
+          "used_gb": 17.37,
+          "total_gb": 31.39,
+          "pct": 55.3
+        },
+        "proc_rss_gb": 10.65,
+        "output_preview": "```python\ndef is_prime(n: int) -> bool:\n    \"\"\"Check if a number is prime.\"\"\"\n    if n < 2: return False\n    if n == 2: return True\n    if n % 2 == 0: return False\n    for i in range(3, int(n**0.5) + 1, 2):\n        if n "
+      },
+      {
+        "run": 3,
+        "wall_s": 5.09,
+        "prompt_tps": 7.92,
+        "decode_tps": 10.51,
+        "cached_tokens": 67,
+        "predicted_n": 53,
+        "sys_ram": {
+          "used_gb": 17.36,
+          "total_gb": 31.39,
+          "pct": 55.3
+        },
+        "proc_rss_gb": 10.65,
+        "output_preview": "The capital of Australia is Canberra.\n\nNVMe Direct-I/O prevents Windows OS page-cache bloat because it bypasses the OS page cache entirely, allowing the application to manage memory directly without polluting the system'"
+      }
+    ],
+    "slab_stats": {
+      "engine": "SlabLLM Engine v2.0",
+      "enabled": true,
+      "ram_budget_mb": 12288,
+      "ram_used_mb": 12287.46484375,
+      "total_slots": 9923,
+      "used_slots": 9923,
+      "registered_tensors": 144,
+      "total_virtual_mb": 16740.0,
+      "cache_hits": 199761,
+      "cache_misses": 62064,
+      "prefetch_hits": 50501,
+      "hit_rate_pct": 76.29561730163277,
+      "nvme_read_mb": 56537.61328125,
+      "nvme_read_ms": 140625.0078999979,
+      "nvme_bw_mb_s": 402.04522741399853
+    },
+    "kv_flush": {
+      "flushed": true
+    },
+    "kv_cache_files_after_flush": 2
+  }
+}

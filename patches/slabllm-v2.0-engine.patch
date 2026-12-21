@@ -1,0 +1,1321 @@
+diff --git a/common/arg.cpp b/common/arg.cpp
+index 15c6fd6..d542600 100644
+--- a/common/arg.cpp
++++ b/common/arg.cpp
+@@ -1752,6 +1752,16 @@ common_params_context common_params_parser_init(common_params & params, llama_ex
+             params.cache_disk_min_tokens = value;
+         }
+     ).set_env("LLAMA_ARG_CACHE_DISK_MIN_TOKENS").set_examples({LLAMA_EXAMPLE_SERVER}));
++    add_opt(common_arg(
++        {"--cache-disk-ttl"}, "N",
++        string_format("expire and prune disk prompt cache entries older than N seconds (default: %d, 0 = no expiry, e.g. 3600 = 1 hour)", params.cache_disk_ttl_sec),
++        [](common_params & params, int value) {
++            if (value < 0) {
++                throw std::invalid_argument("cache-disk-ttl must be non-negative");
++            }
++            params.cache_disk_ttl_sec = value;
++        }
++    ).set_env("LLAMA_ARG_CACHE_DISK_TTL").set_examples({LLAMA_EXAMPLE_SERVER}));
+     add_opt(common_arg(
+         {"-kvu", "--kv-unified"},
+         {"-no-kvu", "--no-kv-unified"},
+@@ -2742,6 +2752,34 @@ common_params_context common_params_parser_init(common_params & params, llama_ex
+             params.moe_cache_fit_keep.load_mode = true;
+         }
+     ).set_env("LLAMA_ARG_LOAD_MODE"));
++    add_opt(common_arg(
++        {"--max-sys-ram-pct"}, "PCT",
++        "live OS physical RAM ceiling in percent (0 = disabled, 20-98). When set and --load-mode is auto,\n"
++        "automatically switches to DirectIO (dio) before loading so the OS page cache cannot saturate RAM.",
++        [](common_params & params, int value) {
++            if (value != 0 && (value < 20 || value > 98)) {
++                throw std::invalid_argument("--max-sys-ram-pct must be 0 or between 20 and 98");
++            }
++            params.max_sys_ram_pct = value;
++        }
++    ).set_env("LLAMA_ARG_MAX_SYS_RAM_PCT"));
++    add_opt(common_arg(
++        {"--max-sys-ram-strict"},
++        "abort loading instead of warning when projected OS RAM usage exceeds --max-sys-ram-pct",
++        [](common_params & params) {
++            params.max_sys_ram_strict = true;
++        }
++    ).set_env("LLAMA_ARG_MAX_SYS_RAM_STRICT"));
++    add_opt(common_arg(
++        {"--slab-moe-mb"}, "N",
++        string_format("SlabLLM Engine v2.0: bounded-RAM NVMe Direct-I/O MoE expert slab cache in MiB (default: %d; 0 = disabled, -1 = auto from --max-sys-ram-pct)", params.slab_moe_mb),
++        [](common_params & params, int value) {
++            if (value < -1) {
++                throw std::invalid_argument("slab-moe-mb must be -1 (auto), 0 (disabled), or > 0 (MiB)");
++            }
++            params.slab_moe_mb = value;
++        }
++    ).set_env("SLABLLM_MOE_MB"));
+     add_opt(common_arg(
+         {"-lzm", "--lazy-mode"}, "MODE",
+         "on-demand reading of certain tensors, for example per-layer embeddings (default: auto)\n"
+diff --git a/common/common.cpp b/common/common.cpp
+index 7fd7cb1..12740a0 100644
+--- a/common/common.cpp
++++ b/common/common.cpp
+@@ -4,6 +4,7 @@
+ 
+ #include "build-info.h"
+ #include "common.h"
++#include "ggml-slab.h"
+ 
+ #include "../src/llama-ext.h"
+ 
+@@ -37,6 +38,7 @@
+ #if defined(__APPLE__) && defined(__MACH__)
+ #include <sys/types.h>
+ #include <sys/sysctl.h>
++#include <mach/mach.h>
+ #endif
+ 
+ #if defined(_WIN32)
+@@ -1734,20 +1736,135 @@ void common_fit_apply(common_params & params, llama_model_params & mparams, llam
+         params.verbosity >= LOG_LEVEL_DEBUG ? GGML_LOG_LEVEL_DEBUG : GGML_LOG_LEVEL_ERROR);
+ }
+ 
++// SlabLLM v1.1.0: cross-platform live physical OS RAM query (bytes)
++static bool common_query_sys_ram(uint64_t & total_bytes, uint64_t & avail_bytes) {
++    total_bytes = 0;
++    avail_bytes = 0;
++#if defined(_WIN32)
++    MEMORYSTATUSEX ms{};
++    ms.dwLength = sizeof(ms);
++    if (GlobalMemoryStatusEx(&ms)) {
++        total_bytes = static_cast<uint64_t>(ms.ullTotalPhys);
++        avail_bytes = static_cast<uint64_t>(ms.ullAvailPhys);
++        return total_bytes > 0;
++    }
++    return false;
++#elif defined(__APPLE__) && defined(__MACH__)
++    int64_t mem_total = 0;
++    size_t len = sizeof(mem_total);
++    if (sysctlbyname("hw.memsize", &mem_total, &len, nullptr, 0) != 0 || mem_total <= 0) {
++        return false;
++    }
++    total_bytes = static_cast<uint64_t>(mem_total);
++    mach_msg_type_number_t count = HOST_VM_INFO64_COUNT;
++    vm_statistics64_data_t vmstat{};
++    if (host_statistics64(mach_host_self(), HOST_VM_INFO64, reinterpret_cast<host_info64_t>(&vmstat), &count) == KERN_SUCCESS) {
++        vm_size_t page_size = 4096;
++        host_page_size(mach_host_self(), &page_size);
++        avail_bytes = static_cast<uint64_t>(vmstat.free_count + vmstat.inactive_count) * static_cast<uint64_t>(page_size);
++        if (avail_bytes > total_bytes) {
++            avail_bytes = total_bytes;
++        }
++        return true;
++    }
++    return false;
++#elif defined(__linux__)
++    std::ifstream f("/proc/meminfo");
++    std::string key;
++    uint64_t val = 0;
++    std::string unit;
++    while (f >> key >> val >> unit) {
++        if (key == "MemTotal:") {
++            total_bytes = val * 1024ULL;
++        } else if (key == "MemAvailable:") {
++            avail_bytes = val * 1024ULL;
++        }
++    }
++    return total_bytes > 0;
++#else
++    return false;
++#endif
++}
++
++static uint64_t common_model_paths_size_bytes(const std::vector<std::string> & paths) {
++    uint64_t total = 0;
++    for (const auto & p : paths) {
++        if (p.empty()) {
++            continue;
++        }
++        std::error_code ec;
++        const auto sz = std::filesystem::file_size(p, ec);
++        if (!ec) {
++            total += static_cast<uint64_t>(sz);
++        }
++    }
++    return total;
++}
++
+ common_init_result::common_init_result(common_params & params, bool model_only) :
+     pimpl(new impl{}) {
+     common_moe_cache_fit(params);
+ 
++    // SlabLLM Engine v2.0: configure NVMe Direct-I/O MoE slab cache before model load
++    ggml_slab_reset();
++    ggml_slab_configure(params.slab_moe_mb, params.max_sys_ram_pct > 0 ? params.max_sys_ram_pct : 70);
++    if (params.slab_moe_mb != 0) {
++        COM_INF("slabllm-engine: enabled NVMe Direct-I/O MoE slab cache (budget=%d MiB, cap=%d%% PC RAM)\n",
++                params.slab_moe_mb, params.max_sys_ram_pct > 0 ? params.max_sys_ram_pct : 70);
++    }
++
++    uint64_t ram_total_before = 0;
++    uint64_t ram_avail_before = 0;
++    const auto model_paths = params.model.get_paths();
++    const bool have_ram_guard = (params.max_sys_ram_pct > 0) && common_query_sys_ram(ram_total_before, ram_avail_before);
++    if (have_ram_guard) {
++        const uint64_t model_bytes = common_model_paths_size_bytes(model_paths);
++        const uint64_t used_before = ram_total_before > ram_avail_before ? ram_total_before - ram_avail_before : 0;
++        const double   used_pct    = (100.0 * static_cast<double>(used_before)) / static_cast<double>(ram_total_before);
++        const double   proj_pct    = (100.0 * static_cast<double>(used_before + model_bytes)) / static_cast<double>(ram_total_before);
++        const double   cap_pct     = static_cast<double>(params.max_sys_ram_pct);
++        const double   GiB         = 1024.0 * 1024.0 * 1024.0;
++
++        COM_INF("slab-ram-guard: host %.1f/%.1f GiB used (%.1f%%), model %.2f GiB, projected %.1f%% (cap %.0f%%, load_mode=%s)\n",
++                used_before / GiB, ram_total_before / GiB, used_pct, model_bytes / GiB, proj_pct, cap_pct, llama_load_mode_name(params.load_mode));
++
++        if (params.load_mode == LLAMA_LOAD_MODE_AUTO && proj_pct > (cap_pct - 5.0)) {
++            params.load_mode = LLAMA_LOAD_MODE_DIRECT_IO;
++            COM_INF("slab-ram-guard: projected RAM %.1f%% near/above cap %.0f%% -> auto-switching load_mode to dio (DirectIO, zero OS page-cache bloat)\n",
++                    proj_pct, cap_pct);
++        }
++
++        if (proj_pct > cap_pct && params.slab_moe_mb == 0) {
++            if (params.max_sys_ram_strict) {
++                COM_ERR("slab-ram-guard: projected OS RAM %.1f%% exceeds --max-sys-ram-pct %.0f%% (use smaller quant, lower --ctx-size, or bounded NVMe slab via slab-core)\n", proj_pct, cap_pct);
++                return;
++            }
++            COM_WRN("slab-ram-guard: projected OS RAM %.1f%% exceeds --max-sys-ram-pct %.0f%% (use smaller quant, lower --ctx-size, or bounded NVMe slab via slab-core)\n", proj_pct, cap_pct);
++        }
++    }
++
+     auto mparams = common_model_params_to_llama(params);
+     auto cparams = common_context_params_to_llama(params);
+ 
+     common_fit_apply(params, mparams, cparams);
+ 
+-    llama_model * model = common_model_load(params.model.get_paths(), mparams);
++    llama_model * model = common_model_load(model_paths, mparams);
+     if (model == NULL) {
+         return;
+     }
+ 
++    if (have_ram_guard) {
++        uint64_t ram_total_after = 0;
++        uint64_t ram_avail_after = 0;
++        if (common_query_sys_ram(ram_total_after, ram_avail_after)) {
++            const uint64_t used_after = ram_total_after > ram_avail_after ? ram_total_after - ram_avail_after : 0;
++            const double   pct_after  = (100.0 * static_cast<double>(used_after)) / static_cast<double>(ram_total_after);
++            const double   GiB        = 1024.0 * 1024.0 * 1024.0;
++            COM_INF("slab-ram-guard: post-load OS RAM %.1f/%.1f GiB (%.1f%%, cap %.0f%%)\n",
++                    used_after / GiB, ram_total_after / GiB, pct_after, static_cast<double>(params.max_sys_ram_pct));
++        }
++    }
++
+     pimpl->model.reset(model);
+ 
+     if (model_only) {
+diff --git a/common/common.h b/common/common.h
+index 57c1e6f..d022b31 100644
+--- a/common/common.h
++++ b/common/common.h
+@@ -520,6 +520,9 @@ struct common_params {
+ 
+     enum llama_split_mode split_mode = LLAMA_SPLIT_MODE_LAYER; // how to split the model across GPUs
+     enum llama_load_mode  load_mode  = LLAMA_LOAD_MODE_AUTO; // how to load the model
++    int32_t max_sys_ram_pct    = 0;     // SlabLLM v1.1.0: 0=off, [20..98]=live OS RAM cap (auto-switches AUTO->dio)
++    bool    max_sys_ram_strict = false; // SlabLLM v1.1.0: refuse load when projected OS RAM exceeds max_sys_ram_pct
++    int32_t slab_moe_mb        = 0;     // SlabLLM Engine v2.0: 0=off, -1=auto from max_sys_ram_pct, >0=MoE NVMe Direct-I/O slab cache budget in MiB
+ 
+     enum llama_lazy_mode lazy_mode = LLAMA_LAZY_MODE_AUTO; // on-demand reading of tensors marked by the arch
+ 
+@@ -688,6 +691,7 @@ struct common_params {
+     std::string cache_disk_path;             // directory of the disk prompt cache, empty = disabled
+     int32_t cache_disk_max_size_mib = -1;       // -1 = no limit
+     int32_t cache_disk_min_tokens = 1024;          // shorter prompts are not saved to disk
++    int32_t cache_disk_ttl_sec = 0;                // SlabLLM v1.2: 0 = no expiry; >0 = expire & prune disk cache entries older than N seconds (e.g. 3600 = 1h)
+ 
+     // llama-connect params
+     bool        server_connect      = false;
+diff --git a/ggml/include/ggml-slab.h b/ggml/include/ggml-slab.h
+new file mode 100644
+index 0000000..1c46645
+--- /dev/null
++++ b/ggml/include/ggml-slab.h
+@@ -0,0 +1,70 @@
++#pragma once
++
++// SlabLLM Engine v2.0 — Native NVMe Direct-I/O & Bounded-RAM MoE Expert Slab Cache for ggml
++// Original architecture by Malik Belkacemi (MlkBlk-IT), integrated directly into ggml/llama.cpp (MIT License).
++
++#include "ggml.h"
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++typedef struct ggml_slab_stats {
++    bool     enabled;
++    int32_t  ram_budget_mb;
++    double   ram_used_mb;
++    int32_t  total_slots;
++    int32_t  used_slots;
++    int32_t  registered_tensors;
++    double   total_virtual_mb;
++    uint64_t cache_hits;
++    uint64_t cache_misses;
++    uint64_t prefetch_hits;
++    uint64_t nvme_read_bytes;
++    double   nvme_read_ms;
++} ggml_slab_stats;
++
++// Configure SlabLLM NVMe MoE cache before model load:
++//   ram_budget_mb == 0  -> disabled (100% standard llama.cpp behavior)
++//   ram_budget_mb == -1 -> auto-compute safe budget from live OS RAM and max_sys_ram_pct (default 70%)
++//   ram_budget_mb > 0   -> explicit hard RAM cap in MiB for cached MoE expert slabs
++GGML_API void   ggml_slab_configure(int32_t ram_budget_mb, int32_t max_sys_ram_pct);
++GGML_API bool   ggml_slab_is_enabled(void);
++GGML_API void   ggml_slab_reset(void);
++
++// Sentinel pointer assigned to virtualized MoE tensors (0 bytes of RAM allocated upfront)
++GGML_API void * ggml_slab_sentinel_ptr(void);
++GGML_API bool   ggml_slab_is_sentinel(const void * ptr);
++GGML_API bool   ggml_slab_is_tensor(const struct ggml_tensor * tensor);
++
++// Register a 3D MoE expert tensor backed by NVMe Direct-I/O
++GGML_API bool   ggml_slab_register_tensor(
++        const struct ggml_tensor * tensor,
++        const char * file_path,
++        uint64_t file_offset,
++        size_t expert_stride_bytes,
++        int32_t n_experts);
++
++// Submit async OVERLAPPED Direct-I/O prefetch reads for active cache-missed experts in a layer
++GGML_API void   ggml_slab_prefetch_active(
++        const struct ggml_tensor * tensor,
++        const int64_t * matrix_row_counts,
++        int32_t n_experts);
++
++// Acquire expert pointer (called by thread ith==0; returns cached RAM pointer or completes async NVMe read)
++GGML_API const void * ggml_slab_acquire_expert(
++        const struct ggml_tensor * tensor,
++        int32_t expert_idx);
++
++// Retrieve active expert pointer published by ith==0 for all worker threads after ggml_barrier
++GGML_API const void * ggml_slab_get_active_ptr(const struct ggml_tensor * tensor);
++
++// Live engine telemetry
++GGML_API ggml_slab_stats ggml_slab_get_stats(void);
++
++#ifdef __cplusplus
++}
++#endif
+diff --git a/ggml/src/CMakeLists.txt b/ggml/src/CMakeLists.txt
+index 20de5a8..c3bd59d 100644
+--- a/ggml/src/CMakeLists.txt
++++ b/ggml/src/CMakeLists.txt
+@@ -189,6 +189,7 @@ add_library(ggml-base
+             ../include/ggml-backend.h
+             ../include/ggml-cpp.h
+             ../include/ggml-opt.h
++            ../include/ggml-slab.h
+             ../include/gguf.h
+             ggml.c
+             ggml.cpp
+@@ -196,6 +197,7 @@ add_library(ggml-base
+             ggml-backend.cpp
+             ggml-backend-meta.cpp
+             ggml-opt.cpp
++            ggml-slab.cpp
+             ggml-threading.cpp
+             ggml-threading.h
+             ggml-quants.c
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+index dc1a349..5e027c1 100644
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -13,6 +13,7 @@
+ #include "vec.h"
+ #include "ops.h"
+ #include "ggml.h"
++#include "ggml-slab.h"
+ #include "common.h"
+ #include "tiled/tiled.h"
+ 
+@@ -1858,6 +1859,11 @@ static void ggml_compute_forward_mul_mat_id(
+         *current_chunk_ctr = nth;
+     }
+ 
++    const bool is_slab = ggml_slab_is_tensor(src0);
++    if (is_slab && ith == 0) {
++        ggml_slab_prefetch_active(src0, matrix_row_counts, n_as);
++    }
++
+     ggml_barrier(params->threadpool);
+ 
+     for (int cur_a = 0; cur_a < n_as; ++cur_a) {
+@@ -1867,12 +1873,20 @@ static void ggml_compute_forward_mul_mat_id(
+             continue;
+         }
+ 
+-        // tiled takes over if profitable for this expert (see tiled.h)
+-        if (ggml_compute_forward_mul_mat_id_tiled(params, dst, cur_a, cne1, (const int32_t *) &MMID_MATRIX_ROW(cur_a, 0), tiled_scratch)) {
+-            continue;
++        const char * src0_cur = NULL;
++        if (is_slab) {
++            if (ith == 0) {
++                ggml_slab_acquire_expert(src0, cur_a);
++            }
++            ggml_barrier(params->threadpool);
++            src0_cur = (const char *) ggml_slab_get_active_ptr(src0);
++        } else {
++            // tiled takes over if profitable for this expert (see tiled.h)
++            if (ggml_compute_forward_mul_mat_id_tiled(params, dst, cur_a, cne1, (const int32_t *) &MMID_MATRIX_ROW(cur_a, 0), tiled_scratch)) {
++                continue;
++            }
++            src0_cur = (const char *) src0->data + cur_a * nb02;
+         }
+-
+-        const char * src0_cur = (const char *) src0->data + cur_a * nb02;
+         const void * wdata = (src1->type == vec_dot_type) ? src1->data : params->wdata;
+         const size_t row_size = ggml_row_size(vec_dot_type, ne10);
+ 
+@@ -1924,6 +1938,9 @@ static void ggml_compute_forward_mul_mat_id(
+ 
+             current_chunk = atomic_fetch_add_explicit(current_chunk_ctr, 1, memory_order_relaxed);
+         }
++        if (is_slab) {
++            ggml_barrier(params->threadpool);
++        }
+     }
+ 
+     ggml_compute_forward_mul_mat_id_scale(params, dst);
+diff --git a/ggml/src/ggml-slab.cpp b/ggml/src/ggml-slab.cpp
+new file mode 100644
+index 0000000..3c85e96
+--- /dev/null
++++ b/ggml/src/ggml-slab.cpp
+@@ -0,0 +1,624 @@
++// SlabLLM Engine v2.0 — Native NVMe Direct-I/O & Bounded-RAM MoE Expert Slab Cache for ggml
++// Ported from Malik Belkacemi's SlabLLM (slab-core async_io.rs + nvme_cache.rs) into ggml-base (MIT License).
++
++#include "ggml-slab.h"
++
++#include <algorithm>
++#include <atomic>
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <memory>
++#include <mutex>
++#include <string>
++#include <unordered_map>
++#include <vector>
++
++#if defined(_WIN32)
++#ifndef WIN32_LEAN_AND_MEAN
++#define WIN32_LEAN_AND_MEAN
++#endif
++#ifndef NOMINMAX
++#define NOMINMAX
++#endif
++#include <windows.h>
++#else
++#include <fcntl.h>
++#include <unistd.h>
++#if defined(__APPLE__)
++#include <mach/mach.h>
++#include <sys/sysctl.h>
++#endif
++#endif
++
++namespace {
++
++constexpr size_t SLAB_ALIGN = 4096;
++constexpr int    SLAB_MAX_INFLIGHT = 8;
++
++static uint8_t g_slab_sentinel_byte = 0x5B;
++
++static size_t align_down(size_t v, size_t a) { return v & ~(a - 1); }
++static size_t align_up(size_t v, size_t a)   { return (v + a - 1) & ~(a - 1); }
++
++static bool query_os_ram_mb(double & total_mb, double & avail_mb) {
++#if defined(_WIN32)
++    MEMORYSTATUSEX ms{};
++    ms.dwLength = sizeof(ms);
++    if (!GlobalMemoryStatusEx(&ms)) return false;
++    total_mb = (double)ms.ullTotalPhys / (1024.0 * 1024.0);
++    avail_mb = (double)ms.ullAvailPhys / (1024.0 * 1024.0);
++    return total_mb > 0.0;
++#elif defined(__APPLE__)
++    uint64_t tot = 0;
++    size_t sz = sizeof(tot);
++    if (sysctlbyname("hw.memsize", &tot, &sz, nullptr, 0) != 0) return false;
++    vm_statistics64_data_t vm{};
++    mach_msg_type_number_t cnt = HOST_VM_INFO64_COUNT;
++    if (host_statistics64(mach_host_self(), HOST_VM_INFO64, (host_info64_t)&vm, &cnt) != KERN_SUCCESS) return false;
++    vm_size_t ps = 4096;
++    host_page_size(mach_host_self(), &ps);
++    total_mb = (double)tot / (1024.0 * 1024.0);
++    avail_mb = (double)((uint64_t)(vm.free_count + vm.inactive_count) * ps) / (1024.0 * 1024.0);
++    return total_mb > 0.0;
++#else
++    FILE * f = std::fopen("/proc/meminfo", "r");
++    if (!f) return false;
++    uint64_t tot_kb = 0, avail_kb = 0;
++    char line[256];
++    while (std::fgets(line, sizeof(line), f)) {
++        if (std::strncmp(line, "MemTotal:", 9) == 0) std::sscanf(line + 9, "%llu", (unsigned long long *)&tot_kb);
++        else if (std::strncmp(line, "MemAvailable:", 13) == 0) std::sscanf(line + 13, "%llu", (unsigned long long *)&avail_kb);
++    }
++    std::fclose(f);
++    total_mb = (double)tot_kb / 1024.0;
++    avail_mb = (double)avail_kb / 1024.0;
++    return total_mb > 0.0;
++#endif
++}
++
++struct DirectFile {
++    std::string path;
++#if defined(_WIN32)
++    HANDLE handle = INVALID_HANDLE_VALUE;
++#else
++    int fd = -1;
++#endif
++    bool open_direct(const std::string & p) {
++        path = p;
++#if defined(_WIN32)
++        int wlen = MultiByteToWideChar(CP_UTF8, 0, p.c_str(), -1, nullptr, 0);
++        std::wstring wp(wlen > 0 ? wlen : 1, L'\0');
++        MultiByteToWideChar(CP_UTF8, 0, p.c_str(), -1, wp.data(), wlen);
++        handle = CreateFileW(
++            wp.c_str(),
++            GENERIC_READ,
++            FILE_SHARE_READ | FILE_SHARE_WRITE,
++            nullptr,
++            OPEN_EXISTING,
++            FILE_FLAG_NO_BUFFERING | FILE_FLAG_OVERLAPPED | FILE_FLAG_RANDOM_ACCESS,
++            nullptr);
++        return handle != INVALID_HANDLE_VALUE;
++#elif defined(__APPLE__)
++        fd = ::open(p.c_str(), O_RDONLY);
++        if (fd >= 0) {
++            fcntl(fd, F_NOCACHE, 1);
++        }
++        return fd >= 0;
++#else
++        fd = ::open(p.c_str(), O_RDONLY | O_DIRECT);
++        if (fd < 0) fd = ::open(p.c_str(), O_RDONLY);
++        return fd >= 0;
++#endif
++    }
++
++    ~DirectFile() {
++#if defined(_WIN32)
++        if (handle != INVALID_HANDLE_VALUE) {
++            CloseHandle(handle);
++            handle = INVALID_HANDLE_VALUE;
++        }
++#else
++        if (fd >= 0) {
++            ::close(fd);
++            fd = -1;
++        }
++#endif
++    }
++};
++
++struct SlabTensorDesc {
++    uint32_t tensor_id = 0;
++    std::shared_ptr<DirectFile> file;
++    uint64_t file_offset = 0;
++    size_t   expert_stride = 0;
++    int32_t  n_experts = 0;
++    const void * active_ptr = nullptr;
++};
++
++struct ExpertKey {
++    uint32_t tensor_id;
++    int32_t  expert_idx;
++    bool operator==(const ExpertKey & o) const {
++        return tensor_id == o.tensor_id && expert_idx == o.expert_idx;
++    }
++};
++
++struct ExpertKeyHash {
++    size_t operator()(const ExpertKey & k) const noexcept {
++        return (static_cast<size_t>(k.tensor_id) << 20) ^ static_cast<size_t>(k.expert_idx);
++    }
++};
++
++struct CacheSlot {
++    bool      occupied = false;
++    ExpertKey key{0, -1};
++    uint8_t * base_aligned = nullptr; // 4KB-aligned buffer inside arena
++    size_t    data_pad = 0;           // offset inside base_aligned where expert bytes begin
++    uint64_t  last_tick = 0;
++    uint32_t  freq = 0;
++};
++
++struct PrefetchSlot {
++    bool      active = false;
++    ExpertKey key{0, -1};
++    int32_t   cache_slot = -1;
++    uint64_t  req_bytes = 0;
++    std::chrono::steady_clock::time_point t_start;
++#if defined(_WIN32)
++    OVERLAPPED ov{};
++    HANDLE     evt = nullptr;
++#endif
++};
++
++struct SlabEngineState {
++    std::mutex mtx;
++    bool    enabled = false;
++    int32_t configured_budget_mb = 0;
++    int32_t max_sys_ram_pct = 70;
++    int32_t effective_budget_mb = 0;
++
++    std::unordered_map<std::string, std::shared_ptr<DirectFile>> open_files;
++    std::unordered_map<const struct ggml_tensor *, std::unique_ptr<SlabTensorDesc>> tensors;
++    uint32_t next_tensor_id = 1;
++    uint64_t total_virtual_bytes = 0;
++
++    // Fixed-size aligned slab arena (allocated lazily on first acquire once max expert size is known)
++    uint8_t * arena = nullptr;
++    size_t    arena_bytes = 0;
++    size_t    slot_bytes_aligned = 0;
++    std::vector<CacheSlot> slots;
++    std::unordered_map<ExpertKey, int32_t, ExpertKeyHash> key_to_slot;
++    uint64_t tick = 0;
++
++    // Async OVERLAPPED prefetch slots (up to SLAB_MAX_INFLIGHT)
++    PrefetchSlot inflight[SLAB_MAX_INFLIGHT];
++
++    // Telemetry
++    uint64_t cache_hits = 0;
++    uint64_t cache_misses = 0;
++    uint64_t prefetch_hits = 0;
++    uint64_t nvme_read_bytes = 0;
++    double   nvme_read_ms = 0.0;
++
++    void free_arena() {
++        drain_all_inflight();
++#if defined(_WIN32)
++        for (int i = 0; i < SLAB_MAX_INFLIGHT; ++i) {
++            if (inflight[i].evt) {
++                CloseHandle(inflight[i].evt);
++                inflight[i].evt = nullptr;
++            }
++        }
++        if (arena) {
++            VirtualFree(arena, 0, MEM_RELEASE);
++            arena = nullptr;
++        }
++#else
++        if (arena) {
++            std::free(arena);
++            arena = nullptr;
++        }
++#endif
++        arena_bytes = 0;
++        slot_bytes_aligned = 0;
++        slots.clear();
++        key_to_slot.clear();
++    }
++
++    void reset() {
++        free_arena();
++        tensors.clear();
++        open_files.clear();
++        next_tensor_id = 1;
++        total_virtual_bytes = 0;
++        tick = 0;
++        cache_hits = 0;
++        cache_misses = 0;
++        prefetch_hits = 0;
++        nvme_read_bytes = 0;
++        nvme_read_ms = 0.0;
++    }
++
++    void ensure_arena_for_stride(size_t max_expert_stride) {
++        // Each slot needs aligned(expert_stride + 2 * SLAB_ALIGN) so any 4KB-aligned disk read fits cleanly
++        const size_t needed_slot = align_up(max_expert_stride + 2 * SLAB_ALIGN, SLAB_ALIGN);
++        if (arena && needed_slot <= slot_bytes_aligned) {
++            return;
++        }
++        free_arena();
++
++        // Compute effective budget in MiB
++        int32_t budget_mb = configured_budget_mb;
++        if (budget_mb < 0) {
++            double tot_mb = 0.0, avail_mb = 0.0;
++            if (query_os_ram_mb(tot_mb, avail_mb)) {
++                double used_mb = std::max(0.0, tot_mb - avail_mb);
++                double cap_mb  = tot_mb * (std::clamp(max_sys_ram_pct, 40, 90) / 100.0);
++                // Keep 1536 MiB extra safety headroom for KV cache + compute scratch
++                double headroom = std::max(512.0, cap_mb - used_mb - 1536.0);
++                budget_mb = (int32_t)std::min(headroom, tot_mb * 0.45);
++            } else {
++                budget_mb = 4096;
++            }
++        }
++        if (budget_mb < 256) budget_mb = 256;
++        effective_budget_mb = budget_mb;
++
++        size_t target_bytes = (size_t)budget_mb * 1024ULL * 1024ULL;
++        size_t n_slots = std::max<size_t>(16, target_bytes / needed_slot);
++        // Never allocate more RAM than total virtual expert bytes + 16 slots
++        if (total_virtual_bytes > 0) {
++            size_t max_useful = (total_virtual_bytes / std::max<size_t>(1, max_expert_stride)) + 16;
++            n_slots = std::min(n_slots, std::max<size_t>(16, max_useful));
++        }
++
++        slot_bytes_aligned = needed_slot;
++        arena_bytes = n_slots * slot_bytes_aligned;
++
++#if defined(_WIN32)
++        arena = (uint8_t *)VirtualAlloc(nullptr, arena_bytes, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
++        for (int i = 0; i < SLAB_MAX_INFLIGHT; ++i) {
++            inflight[i].evt = CreateEventW(nullptr, TRUE, FALSE, nullptr);
++        }
++#else
++        if (posix_memalign((void **)&arena, SLAB_ALIGN, arena_bytes) != 0) {
++            arena = nullptr;
++        }
++#endif
++        if (!arena) {
++            // Fallback to minimal 32-slot arena if huge allocation failed
++            n_slots = 32;
++            arena_bytes = n_slots * slot_bytes_aligned;
++#if defined(_WIN32)
++            arena = (uint8_t *)VirtualAlloc(nullptr, arena_bytes, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
++#else
++            posix_memalign((void **)&arena, SLAB_ALIGN, arena_bytes);
++#endif
++        }
++
++        slots.resize(n_slots);
++        for (size_t i = 0; i < n_slots; ++i) {
++            slots[i].occupied = false;
++            slots[i].base_aligned = arena + i * slot_bytes_aligned;
++            slots[i].data_pad = 0;
++            slots[i].last_tick = 0;
++            slots[i].freq = 0;
++        }
++
++        std::fprintf(stderr,
++            "slabllm-engine: initialized NVMe Direct-I/O MoE Slab Arena: %.1f MiB (%zu slots x %.1f KiB) for %.1f MiB virtual MoE experts (cap=%d%% PC RAM)\n",
++            arena_bytes / (1024.0 * 1024.0), n_slots, slot_bytes_aligned / 1024.0,
++            total_virtual_bytes / (1024.0 * 1024.0), max_sys_ram_pct);
++    }
++
++    bool is_slot_inflight(int32_t sidx) const {
++        for (int i = 0; i < SLAB_MAX_INFLIGHT; ++i) {
++            if (inflight[i].active && inflight[i].cache_slot == sidx) return true;
++        }
++        return false;
++    }
++
++    int32_t find_inflight_by_key(const ExpertKey & k) const {
++        for (int i = 0; i < SLAB_MAX_INFLIGHT; ++i) {
++            if (inflight[i].active && inflight[i].key == k) return i;
++        }
++        return -1;
++    }
++
++    void complete_inflight(int idx) {
++        auto & pf = inflight[idx];
++        if (!pf.active) return;
++#if defined(_WIN32)
++        DWORD transferred = 0;
++        if (pf.evt) {
++            WaitForSingleObject(pf.evt, 30000);
++        }
++        // Find file handle via key? Not needed if we just WaitForSingleObject on OVERLAPPED event!
++        (void)transferred;
++#endif
++        double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - pf.t_start).count();
++        nvme_read_bytes += pf.req_bytes;
++        nvme_read_ms += ms;
++        pf.active = false;
++    }
++
++    void drain_all_inflight() {
++        for (int i = 0; i < SLAB_MAX_INFLIGHT; ++i) {
++            if (inflight[i].active) complete_inflight(i);
++        }
++    }
++
++    int32_t pick_victim_slot() {
++        // First look for any empty slot
++        for (size_t i = 0; i < slots.size(); ++i) {
++            if (!slots[i].occupied && !is_slot_inflight((int32_t)i)) {
++                return (int32_t)i;
++            }
++        }
++        // Periodic LFU decay every 8192 accesses
++        if ((tick & 8191ULL) == 0) {
++            for (auto & s : slots) {
++                s.freq >>= 1;
++            }
++        }
++        // Evict lowest score (LFU-Decay + LRU recency) among non-inflight slots
++        int32_t best_idx = -1;
++        uint64_t best_score = UINT64_MAX;
++        for (size_t i = 0; i < slots.size(); ++i) {
++            if (is_slot_inflight((int32_t)i)) continue;
++            // Combine frequency and recency: cold experts (freq <= 1) evicted first by oldest tick
++            uint64_t age = tick - slots[i].last_tick;
++            uint64_t score = ((uint64_t)slots[i].freq << 24) - std::min<uint64_t>(age, (1ULL << 23));
++            if (best_idx < 0 || score < best_score) {
++                best_score = score;
++                best_idx = (int32_t)i;
++            }
++        }
++        if (best_idx < 0) {
++            drain_all_inflight();
++            best_idx = 0;
++        }
++        if (slots[best_idx].occupied) {
++            key_to_slot.erase(slots[best_idx].key);
++            slots[best_idx].occupied = false;
++        }
++        return best_idx;
++    }
++
++    void submit_direct_read(const SlabTensorDesc & desc, int32_t expert_idx, int32_t sidx, int pf_idx) {
++        const uint64_t raw_off = desc.file_offset + (uint64_t)expert_idx * (uint64_t)desc.expert_stride;
++        const uint64_t al_off  = align_down((size_t)raw_off, SLAB_ALIGN);
++        // Handle >4GB offsets cleanly without 32-bit truncation
++        const uint64_t al_off64 = raw_off & ~((uint64_t)SLAB_ALIGN - 1ULL);
++        const size_t   pad      = (size_t)(raw_off - al_off64);
++        const size_t   al_len   = align_up(pad + desc.expert_stride, SLAB_ALIGN);
++        (void)al_off;
++
++        auto & slot = slots[sidx];
++        slot.occupied  = true;
++        slot.key       = ExpertKey{desc.tensor_id, expert_idx};
++        slot.data_pad  = pad;
++        slot.last_tick = ++tick;
++        slot.freq      = 1;
++        key_to_slot[slot.key] = sidx;
++
++        auto t0 = std::chrono::steady_clock::now();
++#if defined(_WIN32)
++        if (pf_idx >= 0) {
++            auto & pf = inflight[pf_idx];
++            if (pf.active) complete_inflight(pf_idx);
++            ResetEvent(pf.evt);
++            std::memset(&pf.ov, 0, sizeof(OVERLAPPED));
++            pf.ov.Offset     = (DWORD)(al_off64 & 0xFFFFFFFFULL);
++            pf.ov.OffsetHigh = (DWORD)(al_off64 >> 32);
++            pf.ov.hEvent     = pf.evt;
++            pf.key           = slot.key;
++            pf.cache_slot    = sidx;
++            pf.req_bytes     = al_len;
++            pf.t_start       = t0;
++
++            DWORD got = 0;
++            BOOL ok = ReadFile(desc.file->handle, slot.base_aligned, (DWORD)al_len, &got, &pf.ov);
++            if (ok) {
++                double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
++                nvme_read_bytes += al_len;
++                nvme_read_ms += ms;
++                pf.active = false;
++            } else if (GetLastError() == ERROR_IO_PENDING) {
++                pf.active = true;
++            } else {
++                pf.active = false;
++            }
++        } else {
++            OVERLAPPED ov{};
++            HANDLE evt = CreateEventW(nullptr, TRUE, FALSE, nullptr);
++            ov.Offset     = (DWORD)(al_off64 & 0xFFFFFFFFULL);
++            ov.OffsetHigh = (DWORD)(al_off64 >> 32);
++            ov.hEvent     = evt;
++            DWORD got = 0;
++            BOOL ok = ReadFile(desc.file->handle, slot.base_aligned, (DWORD)al_len, &got, &ov);
++            if (!ok && GetLastError() == ERROR_IO_PENDING) {
++                WaitForSingleObject(evt, 30000);
++                GetOverlappedResult(desc.file->handle, &ov, &got, TRUE);
++            }
++            CloseHandle(evt);
++            double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
++            nvme_read_bytes += al_len;
++            nvme_read_ms += ms;
++        }
++#else
++        (void)pf_idx;
++        ssize_t r = ::pread(desc.file->fd, slot.base_aligned, al_len, (off_t)al_off64);
++        (void)r;
++        double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
++        nvme_read_bytes += al_len;
++        nvme_read_ms += ms;
++#endif
++    }
++};
++
++static SlabEngineState g_slab;
++
++} // namespace
++
++extern "C" {
++
++void ggml_slab_configure(int32_t ram_budget_mb, int32_t max_sys_ram_pct) {
++    std::lock_guard<std::mutex> lk(g_slab.mtx);
++    g_slab.configured_budget_mb = ram_budget_mb;
++    g_slab.max_sys_ram_pct = (max_sys_ram_pct >= 20 && max_sys_ram_pct <= 98) ? max_sys_ram_pct : 70;
++    g_slab.enabled = (ram_budget_mb != 0);
++}
++
++bool ggml_slab_is_enabled(void) {
++    return g_slab.enabled;
++}
++
++void ggml_slab_reset(void) {
++    std::lock_guard<std::mutex> lk(g_slab.mtx);
++    g_slab.reset();
++}
++
++void * ggml_slab_sentinel_ptr(void) {
++    return (void *)&g_slab_sentinel_byte;
++}
++
++bool ggml_slab_is_sentinel(const void * ptr) {
++    return ptr == (const void *)&g_slab_sentinel_byte;
++}
++
++bool ggml_slab_is_tensor(const struct ggml_tensor * tensor) {
++    return tensor != nullptr && tensor->data == (void *)&g_slab_sentinel_byte;
++}
++
++bool ggml_slab_register_tensor(
++        const struct ggml_tensor * tensor,
++        const char * file_path,
++        uint64_t file_offset,
++        size_t expert_stride_bytes,
++        int32_t n_experts) {
++    if (!tensor || !file_path || expert_stride_bytes == 0 || n_experts <= 0) return false;
++    std::lock_guard<std::mutex> lk(g_slab.mtx);
++
++    std::string spath(file_path);
++    auto fit = g_slab.open_files.find(spath);
++    std::shared_ptr<DirectFile> df;
++    if (fit == g_slab.open_files.end()) {
++        df = std::make_shared<DirectFile>();
++        if (!df->open_direct(spath)) {
++            std::fprintf(stderr, "slabllm-engine: ERROR failed to open Direct-I/O handle for '%s'\n", file_path);
++            return false;
++        }
++        g_slab.open_files[spath] = df;
++    } else {
++        df = fit->second;
++    }
++
++    auto desc = std::make_unique<SlabTensorDesc>();
++    desc->tensor_id     = g_slab.next_tensor_id++;
++    desc->file          = df;
++    desc->file_offset   = file_offset;
++    desc->expert_stride = expert_stride_bytes;
++    desc->n_experts     = n_experts;
++    desc->active_ptr    = nullptr;
++
++    g_slab.total_virtual_bytes += (uint64_t)expert_stride_bytes * (uint64_t)n_experts;
++    g_slab.tensors[tensor] = std::move(desc);
++    return true;
++}
++
++void ggml_slab_prefetch_active(
++        const struct ggml_tensor * tensor,
++        const int64_t * matrix_row_counts,
++        int32_t n_experts) {
++    if (!tensor || !matrix_row_counts) return;
++    auto it = g_slab.tensors.find(tensor);
++    if (it == g_slab.tensors.end()) return;
++    auto & desc = *it->second;
++
++    g_slab.ensure_arena_for_stride(desc.expert_stride);
++
++    int pf_slot = 0;
++    for (int32_t e = 0; e < n_experts && pf_slot < SLAB_MAX_INFLIGHT; ++e) {
++        if (matrix_row_counts[e] <= 0) continue;
++        ExpertKey key{desc.tensor_id, e};
++        if (g_slab.key_to_slot.find(key) != g_slab.key_to_slot.end()) {
++            continue; // Already resident in RAM cache!
++        }
++        int32_t sidx = g_slab.pick_victim_slot();
++        g_slab.submit_direct_read(desc, e, sidx, pf_slot++);
++    }
++}
++
++const void * ggml_slab_acquire_expert(
++        const struct ggml_tensor * tensor,
++        int32_t expert_idx) {
++    auto it = g_slab.tensors.find(tensor);
++    if (it == g_slab.tensors.end()) return nullptr;
++    auto & desc = *it->second;
++
++    g_slab.ensure_arena_for_stride(desc.expert_stride);
++
++    ExpertKey key{desc.tensor_id, expert_idx};
++
++    // If an async OVERLAPPED prefetch is in flight for this expert, wait for it to finish
++    int pf_idx = g_slab.find_inflight_by_key(key);
++    if (pf_idx >= 0) {
++        g_slab.complete_inflight(pf_idx);
++        g_slab.prefetch_hits++;
++        g_slab.cache_misses++;
++        auto sit = g_slab.key_to_slot.find(key);
++        if (sit != g_slab.key_to_slot.end()) {
++            auto & slot = g_slab.slots[sit->second];
++            desc.active_ptr = slot.base_aligned + slot.data_pad;
++            return desc.active_ptr;
++        }
++    }
++
++    // Check RAM cache hit
++    auto sit = g_slab.key_to_slot.find(key);
++    if (sit != g_slab.key_to_slot.end()) {
++        auto & slot = g_slab.slots[sit->second];
++        slot.last_tick = ++g_slab.tick;
++        if (slot.freq < 65535) slot.freq++;
++        g_slab.cache_hits++;
++        desc.active_ptr = slot.base_aligned + slot.data_pad;
++        return desc.active_ptr;
++    }
++
++    // Cache miss not prefetched: synchronous Direct-I/O read into victim slot
++    g_slab.cache_misses++;
++    int32_t sidx = g_slab.pick_victim_slot();
++    g_slab.submit_direct_read(desc, expert_idx, sidx, -1);
++    auto & slot = g_slab.slots[sidx];
++    desc.active_ptr = slot.base_aligned + slot.data_pad;
++    return desc.active_ptr;
++}
++
++const void * ggml_slab_get_active_ptr(const struct ggml_tensor * tensor) {
++    auto it = g_slab.tensors.find(tensor);
++    if (it == g_slab.tensors.end()) return nullptr;
++    return it->second->active_ptr;
++}
++
++ggml_slab_stats ggml_slab_get_stats(void) {
++    std::lock_guard<std::mutex> lk(g_slab.mtx);
++    ggml_slab_stats st{};
++    st.enabled            = g_slab.enabled;
++    st.ram_budget_mb      = g_slab.effective_budget_mb > 0 ? g_slab.effective_budget_mb : g_slab.configured_budget_mb;
++    st.ram_used_mb        = g_slab.arena_bytes / (1024.0 * 1024.0);
++    st.total_slots        = (int32_t)g_slab.slots.size();
++    st.used_slots         = (int32_t)g_slab.key_to_slot.size();
++    st.registered_tensors = (int32_t)g_slab.tensors.size();
++    st.total_virtual_mb   = g_slab.total_virtual_bytes / (1024.0 * 1024.0);
++    st.cache_hits         = g_slab.cache_hits;
++    st.cache_misses       = g_slab.cache_misses;
++    st.prefetch_hits      = g_slab.prefetch_hits;
++    st.nvme_read_bytes    = g_slab.nvme_read_bytes;
++    st.nvme_read_ms       = g_slab.nvme_read_ms;
++    return st;
++}
++
++} // extern "C"
+diff --git a/src/llama-mmap.cpp b/src/llama-mmap.cpp
+index 5f158b6..00acd2c 100644
+--- a/src/llama-mmap.cpp
++++ b/src/llama-mmap.cpp
+@@ -36,6 +36,7 @@
+ 
+ #if defined(__APPLE__)
+ #include <TargetConditionals.h>
++#include <fcntl.h>
+ #endif
+ 
+ #ifdef _WIN32
+@@ -414,6 +415,17 @@ struct llama_file::impl {
+         }
+ #endif
+         init_fp(mode);
++#if defined(__APPLE__)
++        // SlabLLM v1.1.0: enable real unbuffered reads on macOS Apple Silicon (F_NOCACHE)
++        if (use_direct_io && std::strcmp(mode, "rb") == 0 && fp != nullptr) {
++            if (fcntl(fileno(fp), F_NOCACHE, 1) == 0) {
++                LLAMA_LOG_INFO("%s: file '%s' opened with macOS F_NOCACHE (direct I/O)\n", __func__, fname.c_str());
++            } else {
++                LLAMA_LOG_WARN("Failed to set F_NOCACHE on '%s': %s. Falling back to buffered I/O\n",
++                               fname.c_str(), strerror(errno));
++            }
++        }
++#endif
+     }
+ 
+ #ifdef __linux__
+diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
+index 43d001b..1ec752d 100644
+--- a/src/llama-model-loader.cpp
++++ b/src/llama-model-loader.cpp
+@@ -1,4 +1,5 @@
+ #include "llama-model-loader.h"
++#include "ggml-slab.h"
+ 
+ #include "ggml-alloc.h"
+ #include "ggml.h"
+@@ -1222,9 +1223,10 @@ struct ggml_tensor * llama_model_loader::create_tensor(
+         const buft_list_t * buft_list_layer, const LLM_TN_IMPL & tn, const std::initializer_list<int64_t> & ne, int flags) {
+     // set below, before buft_for_tensor() runs
+     bool is_lazy = false;
++    bool is_slab = false;
+ 
+     auto ctx_for_buft = [&](ggml_backend_buffer_type_t buft) -> ggml_context * {
+-        const ctx_key key { buft, is_lazy };
++        const ctx_key key { buft, is_lazy, is_slab };
+ 
+         auto it = ctx_map.find(key);
+         if (it == ctx_map.end()) {
+@@ -1373,6 +1375,14 @@ struct ggml_tensor * llama_model_loader::create_tensor(
+             return lazy_read::buft();
+         }
+ 
++        if (is_slab) {
++            ggml_backend_buffer_type_t cpu_buft = ggml_backend_cpu_buffer_type();
++            if (is_matmul_weight) {
++                matmul_weight_bufts[tn.str()] = cpu_buft;
++            }
++            return cpu_buft;
++        }
++
+         // select the buffer type for this tensor
+         const buft_list_t * buft_list;
+         switch (info.layer) {
+@@ -1509,6 +1519,14 @@ struct ggml_tensor * llama_model_loader::create_tensor(
+         is_lazy = lazy.add(tn.str(), cur, no_alloc ? nullptr : &require_weight(tn.str().c_str()));
+     }
+ 
++    // SlabLLM Engine v2.0: virtualize 3D MoE expert tensors onto NVMe Direct-I/O bounded-RAM slab cache
++    if (!is_lazy && !files.empty() && ggml_slab_is_enabled() && cur->ne[2] > 1) {
++        const std::string tname = tn.str();
++        if (tname.size() > 12 && tname.compare(tname.size() - 12, 12, "_exps.weight") == 0) {
++            is_slab = true;
++        }
++    }
++
+     ggml_tensor t_meta = *cur;
+     if (flags & TENSOR_ALLOW_RESHAPE) {
+         for (size_t dim = 0; dim < GGML_MAX_DIMS; dim++) {
+@@ -1886,6 +1904,18 @@ bool llama_model_loader::load_all_data(
+ 
+         size_t n_size = ggml_nbytes(cur);
+ 
++        // SlabLLM Engine v2.0: register NVMe Direct-I/O MoE tensor without loading weights into RAM
++        if (ggml_slab_is_sentinel(cur->data)) {
++            ggml_slab_register_tensor(
++                cur,
++                files.at(weight->idx)->path(),
++                weight->offs,
++                cur->nb[2],
++                (int32_t) cur->ne[2]);
++            size_done += n_size;
++            continue;
++        }
++
+         const bool from_mapping = use_mmap || lazy.has(cur);
+ 
+         if (from_mapping) {
+diff --git a/src/llama-model-loader.h b/src/llama-model-loader.h
+index 4fce1ea..9f25ca8 100644
+--- a/src/llama-model-loader.h
++++ b/src/llama-model-loader.h
+@@ -156,10 +156,11 @@ struct llama_model_loader {
+         }
+     };
+ 
+-    // lazy tensors need dedicated context
++    // lazy and slab tensors need dedicated contexts
+     struct ctx_key {
+         ggml_backend_buffer_type_t buft;
+         bool lazy;
++        bool slab;
+     };
+ 
+     struct ctx_key_comparator {
+@@ -167,6 +168,9 @@ struct llama_model_loader {
+             if (lhs.lazy != rhs.lazy) {
+                 return lhs.lazy < rhs.lazy;
+             }
++            if (lhs.slab != rhs.slab) {
++                return lhs.slab < rhs.slab;
++            }
+             return strcmp(ggml_backend_buft_name(lhs.buft), ggml_backend_buft_name(rhs.buft)) < 0;
+         }
+     };
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+index fe3cb00..bda1980 100644
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -1,4 +1,5 @@
+ #include "llama-model.h"
++#include "ggml-slab.h"
+ 
+ #include "llama-arch.h"
+ #include "llama-ext.h"
+@@ -2099,7 +2100,18 @@ bool llama_model_base::load_tensors(llama_model_loader & ml) {
+         // a lazy context is mapped whatever the load mode, but the memory-fit pass maps nothing
+         const bool is_lazy_mapped = ctx_key.lazy && !ml.no_alloc;
+ 
+-        if ((ml.use_mmap || is_lazy_mapped) && use_mmap_buffer && buffer_from_host_ptr_supported && is_default_buft) {
++        if (ctx_key.slab && !ml.no_alloc) {
++            // SlabLLM Engine v2.0: 0 bytes RAM upfront for virtualized NVMe MoE expert tensors
++            ggml_backend_buffer_t buf = ggml_backend_buft_alloc_buffer(buft, /*size =*/ 0);
++            if (buf == nullptr) {
++                throw std::runtime_error(format("unable to allocate %s slab sentinel buffer", ggml_backend_buft_name(buft)));
++            }
++            for (ggml_tensor * t = ggml_get_first_tensor(ctx); t != nullptr; t = ggml_get_next_tensor(ctx, t)) {
++                t->buffer = buf;
++                t->data   = ggml_slab_sentinel_ptr();
++            }
++            bufs.emplace_back(buf);
++        } else if ((ml.use_mmap || is_lazy_mapped) && use_mmap_buffer && buffer_from_host_ptr_supported && is_default_buft) {
+             GGML_ASSERT(!ml.no_alloc);
+             const size_t max_size = ggml_get_max_tensor_size(ctx);
+ 
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 7907794..11b72b0 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1795,7 +1795,11 @@ private:
+                 prompt_cache->disk = std::make_unique<server_prompt_cache_disk>(
+                         params_base.cache_disk_path, server_prompt_cache_disk_compat(params_base, id_tgt, id_dft), limit_size, mctx != nullptr);
+                 prompt_cache->disk->min_tokens = params_base.cache_disk_min_tokens;
++                prompt_cache->disk->ttl_sec    = params_base.cache_disk_ttl_sec;
+                 prompt_cache->disk->lora       = params_base.lora_adapters;
++                if (params_base.cache_disk_ttl_sec > 0) {
++                    SRV_INF("disk prompt cache TTL enabled: %d seconds\n", params_base.cache_disk_ttl_sec);
++                }
+             }
+         } else {
+             SRV_TRC("%s", "prompt cache is disabled - use `--cache-ram N` to enable it\n");
+@@ -5628,6 +5632,10 @@ void server_context::terminate() {
+     impl->queue_results.terminate();
+ }
+ 
++void server_context::flush_prompt_cache() {
++    impl->flush_prompt_cache();
++}
++
+ llama_context * server_context::get_llama_context() const {
+     return impl->ctx_tgt;
+ }
+diff --git a/tools/server/server-context.h b/tools/server/server-context.h
+index 4bd8cf3..849cf26 100644
+--- a/tools/server/server-context.h
++++ b/tools/server/server-context.h
+@@ -79,6 +79,9 @@ struct server_context {
+     // terminate main loop (will unblock start_loop), readers waiting for a result get an error
+     void terminate();
+ 
++    // SlabLLM Engine v2.0: deterministically flush RAM prompt cache to NVMe disk cache
++    void flush_prompt_cache();
++
+     // get the underlaying llama_context, can return nullptr if sleeping
+     // not thread-safe, should only be used from the main thread
+     llama_context * get_llama_context() const;
+diff --git a/tools/server/server-slot-sched.cpp b/tools/server/server-slot-sched.cpp
+index 4c5b980..a3908ed 100644
+--- a/tools/server/server-slot-sched.cpp
++++ b/tools/server/server-slot-sched.cpp
+@@ -216,6 +216,15 @@ void server_prompt_cache_disk::refresh() {
+         entry.size   = size_file;
+         entry.t_used = file.last_write_time(ec);
+ 
++        if (ttl_sec > 0 && !ec) {
++            const auto now = fs::file_time_type::clock::now();
++            const auto age_sec = std::chrono::duration_cast<std::chrono::seconds>(now - entry.t_used).count();
++            if (age_sec > ttl_sec) {
++                fs::remove(file.path(), ec);
++                continue;
++            }
++        }
++
+         if (string_starts_with(name, compat + "-")) {
+             const auto it = std::find_if(known.begin(), known.end(), [&entry](const auto & cur) {
+                 return cur.name == entry.name && cur.size == entry.size;
+@@ -470,7 +479,14 @@ server_prompt_cache_disk::entry_list::iterator server_prompt_cache_disk::find(co
+     auto   it_best       = entries.end();
+     size_t n_prefix_best = n_prefix_min + min_tokens;
+ 
++    const auto now = ttl_sec > 0 ? fs::file_time_type::clock::now() : fs::file_time_type{};
+     for (auto it = entries.begin(); it != entries.end(); ++it) {
++        if (ttl_sec > 0) {
++            const auto age_sec = std::chrono::duration_cast<std::chrono::seconds>(now - it->t_used).count();
++            if (age_sec > ttl_sec) {
++                continue;
++            }
++        }
+         const size_t n_cur = it->tokens.size();
+         if (n_cur == 0 || n_cur > n_tokens_max) {
+             continue;
+diff --git a/tools/server/server-slot-sched.h b/tools/server/server-slot-sched.h
+index 3b905ac..9be8fa0 100644
+--- a/tools/server/server-slot-sched.h
++++ b/tools/server/server-slot-sched.h
+@@ -120,6 +120,9 @@ struct server_prompt_cache_disk {
+     // shorter prompts are not saved, and a file is not read to gain fewer tokens than this
+     int32_t min_tokens = 0;
+ 
++    // SlabLLM v1.2: 0 = no expiry; >0 = expire and prune disk cache files older than ttl_sec seconds
++    int32_t ttl_sec = 0;
++
+     // the lora config at startup, the disk only holds the states made with it
+     std::vector<common_adapter_lora_info> lora;
+ 
+diff --git a/tools/server/server.cpp b/tools/server/server.cpp
+index 2c112c2..998e6bc 100644
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -1,5 +1,6 @@
+ #include "server-connect.h"
+ #include "server-context.h"
++#include "ggml-slab.h"
+ #include "server-http.h"
+ #include "server-models.h"
+ #include "server-service.h"
+@@ -784,6 +785,40 @@ static int server_run_instance(common_params & params, server_role & role, commo
+     }
+ 
+     server_register_routes(ctx_http, routes);
++    // SlabLLM Engine v2.0: live NVMe MoE slab telemetry + deterministic KV-cache flush
++    ctx_http.get("/slab/stats", ex_wrapper([](const server_http_req &) {
++        const ggml_slab_stats st = ggml_slab_get_stats();
++        const uint64_t total_acc = st.cache_hits + st.cache_misses;
++        const double hit_pct = total_acc > 0 ? (100.0 * (double)st.cache_hits / (double)total_acc) : 0.0;
++        const double nvme_mb = (double)st.nvme_read_bytes / (1024.0 * 1024.0);
++        const double bw_mbs  = st.nvme_read_ms > 0.0 ? (nvme_mb / (st.nvme_read_ms / 1000.0)) : 0.0;
++        json j = {
++            {"engine", "SlabLLM Engine v2.0"},
++            {"enabled", st.enabled},
++            {"ram_budget_mb", st.ram_budget_mb},
++            {"ram_used_mb", st.ram_used_mb},
++            {"total_slots", st.total_slots},
++            {"used_slots", st.used_slots},
++            {"registered_tensors", st.registered_tensors},
++            {"total_virtual_mb", st.total_virtual_mb},
++            {"cache_hits", st.cache_hits},
++            {"cache_misses", st.cache_misses},
++            {"prefetch_hits", st.prefetch_hits},
++            {"hit_rate_pct", hit_pct},
++            {"nvme_read_mb", nvme_mb},
++            {"nvme_read_ms", st.nvme_read_ms},
++            {"nvme_bw_mb_s", bw_mbs},
++        };
++        auto res = std::make_unique<server_http_res>();
++        res->data = j.dump();
++        return res;
++    }));
++    ctx_http.post("/cache/flush", ex_wrapper([&ctx_server](const server_http_req &) {
++        ctx_server.flush_prompt_cache();
++        auto res = std::make_unique<server_http_res>();
++        res->data = "{\"flushed\":true}";
++        return res;
++    }));
+     server_register_stream_routes(ctx_http,
+         server_stream_make_get_handler(),
+         server_stream_make_lookup_handler(),

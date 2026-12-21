@@ -2,6 +2,21 @@
 
 All notable changes and verified measurements are documented here. Every metric comes from real runs on `Dell Latitude 5420` (`i7-1185G7`, `31.39 GiB` DDR4-3200, Intel Iris Xe, `0 GPU`, Kingston `SNV3S1000G` NVMe).
 
+## `v2.0.0` — 2026-12-21 (`SlabLLM Engine v2.0` — Native `ggml-slab` Deep Core Integration)
+
+### What's New
+- **New `ggml-slab` subsystem inside `ggml-base` + `ggml-cpu.c` ([`engine-src/ggml-slab.h`](engine-src/ggml-slab.h), [`engine-src/ggml-slab.cpp`](engine-src/ggml-slab.cpp), [`patches/slabllm-v2.0-engine.patch`](patches/slabllm-v2.0-engine.patch))** — ports SlabLLM's NVMe Direct-I/O + bounded-RAM LFU-Decay MoE Expert Cache + async `OVERLAPPED` prefetch directly into `ggml_compute_forward_mul_mat_id` while keeping **100% of `llama.cpp`'s model families, quants, and native AVX-512 VNNI kernels** (MIT license, full upstream credit to `ggml-org/llama.cpp`):
+  - `--slab-moe-mb <N>` (`SLABLLM_MOE_MB`): virtualizes 3D MoE `_exps.weight` tensors (`0` bytes RAM allocated upfront!) onto a bounded Direct-I/O NVMe slab arena (`FILE_FLAG_NO_BUFFERING | FILE_FLAG_OVERLAPPED` on Windows, `F_NOCACHE` on macOS, `O_DIRECT` on Linux).
+  - `--cache-disk-ttl <SEC>` (`LLAMA_ARG_CACHE_DISK_TTL`): automatic 1-hour (configurable) TTL expiry & pruning for persistent NVMe prompt KV-cache.
+  - Live HTTP endpoints on `slabllm-server`: `GET /slab/stats` (real-time hits/misses/prefetch/NVMe MB/s/RAM telemetry) and `POST /cache/flush` (deterministic Windows NVMe KV-cache flush).
+
+### Verified Head-to-Head (`Qwen3-Coder-30B-A3B`, `17.28 GiB`, raw JSON: [`benchmarks/slabllm_v2_vs_llamacpp.json`](benchmarks/slabllm_v2_vs_llamacpp.json))
+- **Standard `llama.cpp` (`--slab-moe-mb 0`, mmap)**: `30.25 s` load, **`30.86 GB` (`98.3%` PC RAM!)**, `24.54 GB` RSS, `17.64 s` cold / `5.13 s` warm (`10.74–12.77 tok/s`).
+- **`SlabLLM Engine v2.0` (`--slab-moe-mb 12288`)**: **`5.23 s` load (`5.8×` faster)**, **`17.37 GB` (`55.3%` PC RAM, `-13.49 GB` saved!)**, **`10.65 GB` RSS (`2.3×` less)**, **`17.47 s` cold (`8.69 tok/s`) / `5.09 s` warm (`10.51 tok/s`)**, `76.3%` hit rate (`199,761` hits + `50,501` async prefetch hits), `POST /cache/flush` = `2` `.cache` files.
+- **`SlabLLM Engine v2.0` (`--slab-moe-mb 4096`)**: **`3.45 s` load (`8.8×` faster)**, **`13.03 GB` (`41.5%` PC RAM, `-17.83 GB` saved!)**, **`5.04 GB` RSS (`4.87×` less)**, `1.23–1.71 tok/s` (honest NVMe streaming trade-off at 24% expert residency).
+
+---
+
 ## `v1.1.0` — 2026-12-21 (Upstream `ggml` / `llama.cpp` Patch & Community Harness)
 
 ### What's New

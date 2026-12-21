@@ -43,6 +43,10 @@ Protocole commun : prompt *« En deux phrases, explique pourquoi le ciel est ble
 | **`Qwen3-Coder-30B-A3B`** (`17,28 GiB` MoE) | **`SlabLLM v1.0/1.1` (`slab-core` NVMe slab `70 %`)** | **`~18,5 Go` (`59,0 %`, `-12,7 Go`)** | **`0,60 s`** (`53×`) | `2,92` | `4,03` |
 | **`Muse-Glimmer-1.5-30B`** (`14,61 GiB` Dense) | **`SlabLLM` `slab-core` (`SpecK4`, cap `70 %`)** | **`69,2 %`** | `11,09 s` | `1,79` | `1,46` |
 | **`Muse-Glimmer-1.5-30B`** (`14,61 GiB` Dense) | **`llama.cpp` + `SlabLLM v1.1.0`** (`--max-sys-ram-pct 85`) | **`22,02 Go` (`70,1 %`)** | `13,60 s` | **`4,27`** | **`1,88`** (`1,97` max) |
+| **`gemma-4-12B-coder`** (`6,99 GiB`, `ctx 8192`, 3 tours) | **LM Studio** (`--gpu off`, sans vision) | `21,35–22,04 Go` (`68–70 %`) | `9,26 s` | `NON EXPOSÉ` | `3,82 → 3,66 → 3,38` *(TTFT `4,8 → 8,1 → 11,7 s`)* |
+| **`gemma-4-12B-coder`** (`6,99 GiB`, `ctx 8192`, 3 tours) | **`AVX-512 Studio`** (`SlabLLM v1.1.0` + `mmproj-F16`) | **`21,42 Go` (`68,2 %`)** | — | **`22,5 / 20,7 / 20,7`** | **`4,20 → 4,20 → 4,10`** (`+10% / +15% / +21%`, TTFT `5,7 → 4,3 → 5,8 s` = **`2×` plus réactif** au T3, Q3 runtime exacte) |
+| **`GLM-4.7-Flash`** (`16,89 GiB` MoE, `ctx 8192`, 3 tours) | **LM Studio** (`--gpu off`) | `31,10 Go` (**`99,1 %`** — `290 Mo` libres) | `36,00 s` | `NON EXPOSÉ` | `7,26 → 8,51 → 8,02` *(TTFT `6,26 → 1,23 → 1,28 s`)* |
+| **`GLM-4.7-Flash`** (`16,89 GiB` MoE, `ctx 8192`, 3 tours) | **`AVX-512 Studio`** (`SlabLLM v1.1.0` · `Force Load`) | `NON MESURÉ` *(éjecté avant lecture)* | — | **`8,0 / 21,4 / 22,1`** | **`10,2 → 10,8 → 10,7`** (**`+27 %` à `+40,5 %`**, TTFT `9,40 → 0,76 → 0,84 s` = **`1,5–1,6×` plus réactif** T2–T3) |
 
 ---
 
