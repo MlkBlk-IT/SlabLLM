@@ -126,8 +126,9 @@ Rather than manually rewriting 60+ rapidly evolving model graphs in Rust, **`v1.
 ## Part of the MlkBlk-IT Unified Local-First AI Ecosystem
 
 - **[SlabLLM](https://github.com/MlkBlk-IT/SlabLLM)** *(MIT)* — Direct-I/O NVMe + Bounded-RAM CPU LLM Runtime (this repo)
+- **[Smart MCP Router](https://github.com/MlkBlk-IT/Smart-MCP-Router)** *(MIT)* — 4-Tool Frozen-Prefix Local MCP Meta-Router (`2,158 B` KV-locked prefix, `93.2%` median token reduction)
+- **[Unified Memory MCP](https://github.com/MlkBlk-IT/Unified-Memory-MCP)** *(MIT)* — Shared Multi-Agent SQLite FTS5 + Qdrant 384D ONNX Memory Bus (`1.21 ms` p50, `48.6 MB` RSS, live-verified with SlabLLM)
 - **[AVX-512 Studio](https://github.com/MlkBlk-IT/AVX512-Studio)** — Windows Desktop AI Workstation & Always-On Gateway powered by SlabLLM
-- **[Unified Agent Environment](https://github.com/MlkBlk-IT/unified-agent-env)** — Smart MCP Router + Unified Memory Bus (`SQLite FTS5` + `Qdrant`)
 - **[ACT-AI](https://github.com/MlkBlk-IT/ACT-AI)** — Local AI Model Discovery, Hardware Fit & Supply-Chain Auditor (`Grade A–F`)
 - **[Aurora](https://github.com/MlkBlk-IT/aurora-android)** — Native Kotlin/Compose Android Client for Hermes Agent
 
