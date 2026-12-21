@@ -61,6 +61,9 @@ Try loading a **17–19 GB GGUF** model (`Qwen3-Coder-30B-A3B`, `Nanbeige-33B`, 
   <img src="screenshots/01-slabllm-live-ram-and-mcp.png" width="49%" alt="SlabLLM running 17.28 GB Qwen3-30B with bounded PC RAM and live MCP Tool Calling" />
   <img src="screenshots/02-avx512-studio-slabllm-engine.png" width="49%" alt="SlabLLM integrated natively inside AVX-512 Studio Multi-Engine Manager" />
 </p>
+<p align="center">
+  <img src="screenshots/03-avx512-studio-models.png" width="82%" alt="AVX-512 Studio Local GGUF Models Library showing the 4 benchmarked MoE & Dense models with RAM admission estimates" />
+</p>
 
 - **Verified End-to-End OpenAI + Live MCP Tool Call ([`benchmarks/mcp_tool_call_proof.json`](benchmarks/mcp_tool_call_proof.json)):** `slab-core serve` running `Qwen3-Coder-30B-A3B` (`17.28 GB`) at `--max-sys-ram-pct 70` emitted structured OpenAI `tool_calls` (`unified_memory_health({})`, **`650.8 ms` load**, **`6.31 tok/s` prefill**, **`67.8%` PC RAM**), queried the live local **Unified-Memory MCP (`:8767`, HTTP 200: `101/101` Qdrant-synced memories, `1.21 ms` p50)**, and synthesized the final health report on Turn 2 (**`95.6%` decode cache hit**, **`49.77 MB/tok` NVMe**, **`66.9%` PC RAM**).
 

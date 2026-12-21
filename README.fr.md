@@ -48,6 +48,9 @@ Sur un ordinateur portable **32 Go sans carte graphique dédiée (0 GPU)**, lanc
   <img src="screenshots/01-slabllm-live-ram-and-mcp.png" width="49%" alt="Preuve live SlabLLM 17,28 Go RAM <= 70% et Tool Call MCP" />
   <img src="screenshots/02-avx512-studio-slabllm-engine.png" width="49%" alt="Intégration native de SlabLLM dans AVX-512 Studio" />
 </p>
+<p align="center">
+  <img src="screenshots/03-avx512-studio-models.png" width="82%" alt="Bibliothèque GGUF locale d'AVX-512 Studio avec les 4 modèles MoE et Dense mesurés" />
+</p>
 
 ---
 
