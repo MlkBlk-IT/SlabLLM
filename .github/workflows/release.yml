@@ -26,7 +26,7 @@ jobs:
             bin: slab-core.exe
             archive: zip
           - target_name: slab-core-macos-arm64
-            os: macos-14
+            os: macos-15
             rustflags: ""
             bin: slab-core
             archive: tar.gz
