@@ -1,4 +1,4 @@
-// SlabLLM Core v1.0.0 — Zero-OS-Cache Direct-I/O NVMe + Bounded-RAM CPU LLM Runtime
+// SlabLLM Core v1.1.0 — Zero-OS-Cache Direct-I/O NVMe + Bounded-RAM CPU LLM Runtime
 // Commands:
 //   self-test
 //   inspect <model.gguf> [--ram-budget-gb 14.0] [--ctx 4096] [--kv q8_0]
@@ -534,7 +534,7 @@ fn cmd_self_test() {
     match quant::run_vnni_self_test() {
         Ok((rel_q4, rel_q6, vnni)) => {
             println!(
-                "{{\"self_test\":\"PASS\",\"engine\":\"slab-core\",\"version\":\"1.0.0\",\"avx512_vnni\":{},\"q4_k_rel_err\":{:.6},\"q6_k_rel_err\":{:.6},\"quants\":[\"F32\",\"F16\",\"BF16\",\"Q4_0\",\"Q5_0\",\"Q8_0\",\"Q4_K\",\"Q5_K\",\"Q6_K\"]}}",
+                "{{\"self_test\":\"PASS\",\"engine\":\"slab-core\",\"version\":\"1.1.0\",\"avx512_vnni\":{},\"q4_k_rel_err\":{:.6},\"q6_k_rel_err\":{:.6},\"quants\":[\"F32\",\"F16\",\"BF16\",\"Q4_0\",\"Q5_0\",\"Q8_0\",\"Q4_K\",\"Q5_K\",\"Q6_K\"]}}",
                 vnni, rel_q4, rel_q6
             );
         }
@@ -548,7 +548,7 @@ fn cmd_self_test() {
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        eprintln!("SlabLLM Core v1.0.0 — Zero-OS-Cache Direct-I/O NVMe + Bounded-RAM LLM Runtime\nSubcommands: self-test | inspect | bench-cache | infer-moe | infer-dense | serve");
+        eprintln!("SlabLLM Core v1.1.0 — Zero-OS-Cache Direct-I/O NVMe + Bounded-RAM LLM Runtime\nSubcommands: self-test | inspect | bench-cache | infer-moe | infer-dense | serve");
         process::exit(2);
     }
     match args[1].as_str() {

@@ -4,7 +4,7 @@
 
 <br/>
 
-**[English](README.md) · [Français](README.fr.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks JSON](benchmarks/phase3_4models_5reps.json) · [Download Releases](https://github.com/MlkBlk-IT/SlabLLM/releases)**
+**[English](README.md) · [Français](README.fr.md) · [Upstream `llama.cpp` Patch & RFC (`v1.1.0`)](docs/RFC_LLAMA_CPP_UPSTREAM.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks JSON](benchmarks/phase3_4models_5reps.json) · [Download Releases](https://github.com/MlkBlk-IT/SlabLLM/releases)**
 
 <p>
   <a href="https://github.com/MlkBlk-IT/SlabLLM/releases"><img src="https://img.shields.io/github/v/release/MlkBlk-IT/SlabLLM?style=for-the-badge&labelColor=0b1f4d&color=34a853" alt="Release" /></a>
@@ -25,7 +25,13 @@ Try loading a **17–19 GB GGUF** model (`Qwen3-Coder-30B-A3B`, `Nanbeige-33B`, 
 - Standard `mmap` runtimes (`llama.cpp -lm mmap` + `REPACK=1`) silently fault the entire model into the OS Standby Page Cache on top of Windows + Chrome → **system RAM hits 98%**, apps stall, and cold load takes **32.5 seconds**.
 - Existing NVMe weight-streaming projects (`gdsllm`, `llm_upper`, `ntransformer`) all require an **NVIDIA CUDA GPU** (GPUDirect Storage / DirectStorage CUDA interop).
 
-**SlabLLM** is a **930 KB, zero-dependency, MIT-licensed CPU-first LLM runtime** (Windows AVX-512 VNNI · macOS Apple Silicon · Linux) that puts a **hard live ceiling on total PC RAM (e.g. `<= 70%`)**, completely bypasses the OS page cache (**`FILE_FLAG_NO_BUFFERING`** on Windows, **`F_NOCACHE`** on macOS, **`O_DIRECT`** on Linux), and streams cold MoE experts or Dense layers directly from your NVMe SSD.
+**SlabLLM** ships in **two complementary MIT-licensed modes** so anyone can run large models safely on 16–32 GB CPU-only laptops (Windows · macOS Apple Silicon · Linux):
+
+1. **New in `v1.1.0` — Upstream `ggml` / `llama.cpp` Patch ([`patches/slabllm-v1.1-directio-ramcap.patch`](patches/slabllm-v1.1-directio-ramcap.patch), `142+/1-` lines):** works across **all 60+ `llama.cpp` open-weight model families & quants** (`Llama`, `Qwen`, `Gemma`, `DeepSeek`, `Mistral`, `Kimi`, `GLM`, `Nemotron`, `Muse-Glimmer`, `IQ*`, `MXFP4`, Metal, AVX-512). Adds **macOS `F_NOCACHE` Direct-I/O**, live OS RAM governor **`--max-sys-ram-pct`** + **`--max-sys-ram-strict`**, and automatic `auto → dio` switching before OS page-cache saturation:
+   - **`Qwen3-Coder-30B-A3B` (`17.28 GiB`) vs LM Studio CPU (`--gpu off`)**: **`12.16–13.09 tok/s` decode** (vs `11.66`), **`14.6–15.6 s` load** (vs `32.26 s`, **`2.1–2.2×` faster**), **`26.0–26.9 GiB` RAM (`82.9–85.8%`)** vs **`31.19 GiB` (`99.4%` freeze!)**.
+   - **`Muse-Glimmer-1.5-30B` (`14.61 GiB` Dense)**: **`1.88 tok/s` decode** (**81% of DDR4-3200 physical RAM bandwidth ceiling**), **`4.27 tok/s` prefill**, **`22.02 GiB` (`70.1%`)** PC RAM.
+   - Run [`python scripts/bench_vs_mmap.py`](scripts/bench_vs_mmap.py) (`0` deps) to benchmark your own hardware in 1 command. See [`docs/RFC_LLAMA_CPP_UPSTREAM.md`](docs/RFC_LLAMA_CPP_UPSTREAM.md).
+2. **`slab-core` (`930 KB` zero-dependency pure-Rust NVMe Slab Engine):** when a model **must stay strictly below `59–70%` total PC RAM** via bounded NVMe streaming (`FILE_FLAG_NO_BUFFERING` / `F_NOCACHE` / `O_DIRECT` + adaptive MoE expert cache + `SpecK4` lossless dense verification + `0.60 s` cold load).
 
 ---
 

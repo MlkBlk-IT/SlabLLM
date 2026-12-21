@@ -8,6 +8,7 @@ crates/*/bin/*.pdb
 *.dylib
 *.so
 *.bak*
+backup/
 
 # Models & user data (never commit weights or private DBs)
 *.gguf

@@ -4,7 +4,7 @@
 
 <br/>
 
-**[English](README.md) · [Français](README.fr.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks JSON](benchmarks/phase3_4models_5reps.json) · [Téléchargements](https://github.com/MlkBlk-IT/SlabLLM/releases)**
+**[English](README.md) · [Français](README.fr.md) · [Patch & RFC `llama.cpp` (`v1.1.0`)](docs/RFC_LLAMA_CPP_UPSTREAM.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks JSON](benchmarks/phase3_4models_5reps.json) · [Téléchargements](https://github.com/MlkBlk-IT/SlabLLM/releases)**
 
 </div>
 
@@ -19,6 +19,7 @@ Sur un ordinateur portable **32 Go sans carte graphique dédiée (0 GPU)**, lanc
 - **Plafonne automatiquement la RAM totale du PC (ex. ≤ 70 %)** en gardant toujours ~30 % libres pour Windows et tes applis.
 - **Accélère les modèles MoE** via un cache d'experts adaptatif (`LFU-Decay`) + `Block-Grouped Prefill` (**96,9 % de hit**, **+36 % plus rapide que `llama.cpp` en prefill**, **53× plus rapide au chargement : `0,61 s`**).
 - **Fait tourner les gros modèles Dense (> RAM)** via streaming Ping-Pong NVMe asynchrone + **vérification spéculative multi-tokens sans perte (`Prompt-Lookup K=4`)** (**÷5,7 à ÷10 d'I/O SSD/token**, **×1,85 à ×4,15 plus rapide**, sortie bit-identique).
+- **Nouveau en `v1.1.0` — Patch minimal `ggml` / `llama.cpp` ([`patches/slabllm-v1.1-directio-ramcap.patch`](patches/slabllm-v1.1-directio-ramcap.patch), `142+/1-` lignes)** : compatible immédiatement avec les **60+ familles open-weight et toutes les quants** (`Llama`, `Qwen`, `Gemma`, `DeepSeek`, `Mistral`, `Kimi`, `GLM`, `Nemotron`, `Muse-Glimmer`, `IQ*`, `MXFP4`, Metal, AVX-512). Ajoute **`F_NOCACHE` sur macOS**, le gouverneur live **`--max-sys-ram-pct`** / **`--max-sys-ram-strict`** et l'auto-bascule `auto → dio` (**`12,16–13,09 tok/s`** sur `Qwen3-Coder-30B-A3B` à `82,9–85,8 %` RAM vs **`99,4 %` / `32,26 s`** sur LM Studio ; **`1,88 tok/s`** sur `Muse-Glimmer-1.5-30B` Dense à `70,1 %` RAM). Script 1-commande : [`scripts/bench_vs_mmap.py`](scripts/bench_vs_mmap.py) · Détails : [`docs/RFC_LLAMA_CPP_UPSTREAM.md`](docs/RFC_LLAMA_CPP_UPSTREAM.md).
 - **Intègre un serveur local OpenAI + Tool Calling MCP (`slab-core serve`)**, connecté nativement à **[AVX-512 Studio](https://github.com/MlkBlk-IT/AVX512-Studio)** et au bus **[Smart MCP Router + Unified Memory](https://github.com/MlkBlk-IT/unified-agent-env)**.
 
 ---

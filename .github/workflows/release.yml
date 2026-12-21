@@ -80,10 +80,15 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
           merge-multiple: true
+      - name: Include upstream llama.cpp patch and community bench script
+        run: |
+          cp patches/slabllm-v1.1-directio-ramcap.patch artifacts/
+          cp scripts/bench_vs_mmap.py artifacts/
       - name: Generate SHA256SUMS.txt
         working-directory: artifacts
         run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt

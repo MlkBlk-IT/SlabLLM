@@ -325,7 +325,7 @@ pub fn run_http_server(plan: &GgufModelPlan, tok: &GgufTokenizer, cfg: &ServeCon
         if method == "GET" && (path == "/health" || path == "/api/health") {
             let sys = get_system_memory();
             let payload = format!(
-                "{{\"status\":\"ok\",\"engine\":\"slab-core\",\"version\":\"1.0.0\",\"model\":\"{}\",\"arch\":\"{}\",\"kind\":\"{}\",\"max_sys_ram_pct\":{:.0},\"sys_ram_used_pct\":{:.1},\"sys_ram_total_mb\":{:.1},\"avx512_vnni\":{}}}",
+                "{{\"status\":\"ok\",\"engine\":\"slab-core\",\"version\":\"1.1.0\",\"model\":\"{}\",\"arch\":\"{}\",\"kind\":\"{}\",\"max_sys_ram_pct\":{:.0},\"sys_ram_used_pct\":{:.1},\"sys_ram_total_mb\":{:.1},\"avx512_vnni\":{}}}",
                 json_esc(&plan.model_name), plan.architecture, kind, cfg.max_sys_ram_pct, sys.used_pct, sys.total_mb, has_avx512_vnni()
             );
             send_http(&mut stream, "200 OK", "application/json", &payload);
