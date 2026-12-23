@@ -4,7 +4,7 @@
 
 <br/>
 
-**[English](README.md) · [Français](README.fr.md) · [Upstream `llama.cpp` Patch & RFC (`v1.1.0`)](docs/RFC_LLAMA_CPP_UPSTREAM.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks JSON](benchmarks/phase3_4models_5reps.json) · [Download Releases](https://github.com/MlkBlk-IT/SlabLLM/releases)**
+**[English](README.md) · [Français](README.fr.md) · [Upstream `llama.cpp` Patch & RFC (`v1.1.0`)](docs/RFC_LLAMA_CPP_UPSTREAM.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks JSON](benchmarks/phase3_4models_5reps.json) · [Technical Report v3.9 EN](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) · [FR](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf) · [Download Releases](https://github.com/MlkBlk-IT/SlabLLM/releases)**
 
 <p>
   <a href="https://github.com/MlkBlk-IT/SlabLLM/releases"><img src="https://img.shields.io/github/v/release/MlkBlk-IT/SlabLLM?style=for-the-badge&labelColor=0b1f4d&color=34a853" alt="Release" /></a>
@@ -34,6 +34,39 @@ Try loading a **17–19 GB GGUF** model (`Qwen3-Coder-30B-A3B`, `Nanbeige-33B`, 
      - **`SlabLLM Engine v2.0` (`--slab-moe-mb 4096`)**: **`3.45 s` load (`8.8×` faster!)** · **`13.03 GB` (`41.5%` PC RAM — saves `17.83 GB`!)** · **`5.04 GB` RSS (`4.87×` less)** · `1.23–1.71 tok/s` (honest NVMe physics when caching only 24% of experts).
    - Run [`python scripts/bench_vs_mmap.py`](scripts/bench_vs_mmap.py) (`0` deps) to benchmark your own hardware in 1 command. See [`docs/RFC_LLAMA_CPP_UPSTREAM.md`](docs/RFC_LLAMA_CPP_UPSTREAM.md).
 2. **`slab-core` (`930 KB` zero-dependency pure-Rust reference runtime, archived v1.1):** standalone NVMe Direct-I/O prototype (`FILE_FLAG_NO_BUFFERING` / `F_NOCACHE` / `O_DIRECT` + `SpecK4` dense prototype).
+
+---
+
+## SlabLLM v3.9 (2026-12-23, measured)
+
+Engine state: branch `slabllm-v39`, built with Clang/LLVM 23.1.7, 14 `ggml-cpu-*.dll`, 0 `libomp140` imports, server SHA-256 `CE1991094417C64B9AAC0F7DA756821E52122DEEFD5B8BB2E03EC5E4A6AC22E5`.
+
+Test machine: Dell Latitude 5420, Core i7-1185G7, 32 GB RAM, no discrete GPU, Windows 11, CPU only, 4 threads, `temperature=0`, `top_k=1`, `seed=42`, 64 generated tokens. RAM cap 75 %. One run per line unless stated. Raw data: `benchmarks/v39/` in the development tree (not yet published in this repository).
+
+| Model | Run | SlabLLM v3.9 decode | Reference decode | Peak RAM | Output check |
+|---|---|---:|---:|---:|---|
+| Flint 40B `Q4_K_M` | short prompt | `8.88 tok/s` | `4.36 tok/s` stock `llama.cpp` (v3.8 session) | `71.7 %` | identical to stock, logprob diff `0.000000` |
+| Flint 40B `Q4_K_M` | long prompt (~3,100 tokens) | `7.25 tok/s`, TTFT `68.1 s` | `4.51 tok/s`, TTFT `144.4 s` stock (v3.8 session) | `72.2 %` | identical to stock |
+| NemoChonk 95B MXFP4 (53.38 GB, 2 splits) | short / sustained | `3.22` / `3.20 tok/s` | no stock reference (does not fit in 32 GB with mmap) | `72.0` / `72.2 %` | identical to v3.8 and to the repack path |
+| Qwen4-35B-A3B `UD-IQ2_M` | short / long | `4.77` / `4.58 tok/s` | `5.04` / `4.61 tok/s` stock, same session | `54.8` / `69.9 %` | identical to stock, logprob diff `0.000000` |
+| Qwen3-Coder-30B-A3B | short / long | `13.09` / `6.17 tok/s` | `11.42` / `6.02 tok/s` v3.8, same session | `62.2` / `72.1 %` | identical to v3.8 (short) |
+
+What changed since v3.8:
+
+- **Raw GGUF kernels with the stock float order ("R")** for `Q4_K`, `Q2_K`, `Q4_0`, `IQ4_NL`, `MXFP4`. Experts are computed straight from the GGUF bytes, so repack time is `0 ms`. Unit test: `32,160` comparisons per type against the stock repacked kernel, `0` differences, on the `icelake`, `skylakex` and `haswell` builds (`Q2_K` is not repacked on `haswell`). `raw_computes = 0` on every run.
+- **Gate + up fusion, level 1**: the second `MUL_MAT_ID` of a pair reuses the quantized input and the routing of the first. Active on Flint, Qwen4, Qwen3-Coder and LFM2.5. Its own speed gain has not been isolated yet.
+- **Slot table hash fix**: the old hash kept only the expert index, so each lookup walked long chains on thread 0 while the other threads waited. Qwen4 decode went from about `-27 %` against stock (v3.8) to `-5.4 %` (short) and `-0.7 %` (long) in the same session.
+- **RAM**: highest peak over the whole battery `72.9 %`. A 24 MiB arena (34 slots) ran Flint without a crash. Dynamic trim returns cold slots with `MEM_DECOMMIT` when RAM goes above the cap. This was measured on a 32 GB laptop; a 16 GB machine has not been tested.
+
+Technical report: [`SlabLLM_Technical_Report_v3.9_EN.pdf`](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) · [`SlabLLM_Technical_Report_v3.9_FR.pdf`](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf).
+
+### Known Limits & Roadmap
+
+- **Flint long prompt, disk anomaly**: 3 runs gave `3.53`, `7.25` and `7.12 tok/s`. The slow run spent `11.5 s` waiting on reads during decode, against about `2.4 s` for the others. Cause not identified yet.
+- **Cold start on short prompts**: Qwen4 short prefill `8.89 tok/s` against `14.06 tok/s` stock; LFM2.5 short TTFT `1.56 s` against `0.96 s` stock.
+- **NemoChonk 95B**: no stock reference, because the model is larger than RAM. Checks are internal only (v3.8, repack path).
+- **Measurement noise**: the dense control model varied by `-3.4 %` to `+3.8 %` between two identical runs. Smaller gaps are not significant.
+- **Roadmap**: `v3.9-b` (Qwen4 decode misses and prefill, selective repack for hot Q4_K experts, raw kernels for IQ2/IQ3) → `v4.0` hybrid on the Asus laptop (16 GB RAM / 4 GB VRAM, not measured) → `v1.0` production after multi-disk qualification.
 
 ---
 
@@ -67,10 +100,10 @@ Try loading a **17–19 GB GGUF** model (`Qwen3-Coder-30B-A3B`, `Nanbeige-33B`, 
 
 <p align="center">
   <img src="screenshots/01-slabllm-live-ram-and-mcp.png" width="49%" alt="SlabLLM running 17.28 GB Qwen3-30B with bounded PC RAM and live MCP Tool Calling" />
-  <img src="screenshots/02-avx512-studio-slabllm-engine.png" width="49%" alt="SlabLLM integrated natively inside AVX-512 Studio Multi-Engine Manager" />
+  <img src="screenshots/02-avx512-studio-slabllm-engine.png" width="49%" alt="SlabLLM integrated natively inside SlabStudio Multi-Engine Manager" />
 </p>
 <p align="center">
-  <img src="screenshots/03-avx512-studio-models.png" width="82%" alt="AVX-512 Studio Local GGUF Models Library showing the 4 benchmarked MoE & Dense models with RAM admission estimates" />
+  <img src="screenshots/03-avx512-studio-models.png" width="82%" alt="SlabStudio Local GGUF Models Library showing the 4 benchmarked MoE & Dense models with RAM admission estimates" />
 </p>
 
 - **Verified End-to-End OpenAI + Live MCP Tool Call ([`benchmarks/mcp_tool_call_proof.json`](benchmarks/mcp_tool_call_proof.json)):** `slab-core serve` running `Qwen3-Coder-30B-A3B` (`17.28 GB`) at `--max-sys-ram-pct 70` emitted structured OpenAI `tool_calls` (`unified_memory_health({})`, **`650.8 ms` load**, **`6.31 tok/s` prefill**, **`67.8%` PC RAM**), queried the live local **Unified-Memory MCP (`:8767`, HTTP 200: `101/101` Qdrant-synced memories, `1.21 ms` p50)**, and synthesized the final health report on Turn 2 (**`95.6%` decode cache hit**, **`49.77 MB/tok` NVMe**, **`66.9%` PC RAM**).
@@ -84,7 +117,7 @@ Try loading a **17–19 GB GGUF** model (`Qwen3-Coder-30B-A3B`, `Nanbeige-33B`, 
 3. **Adaptive MoE Expert Cache + Block-Grouped Prefill** — LFU-Decay + layer-weighted victim selection + Q=8 async Direct-I/O batching + grouping prompt tokens by shared expert ID (reading each activated expert at most once per layer → **+36% faster prefill than `llama.cpp b13559`** on `Qwen3-30B-A3B`).
 4. **Dense Models > RAM Without Magic Claims** — Double-buffered asynchronous Ping-Pong NVMe streaming overlapped with AVX-512 VNNI compute + **Lossless Prompt-Lookup Multi-Token Verification (`--speculate-k 4`)**: reads cold NVMe layers **once** to greedily verify up to `5` tokens simultaneously (**÷5.7 to ÷10 NVMe I/O per token, ×1.85 to ×4.15 decode speedup, bit-identical output**).
 5. **Hardware AVX-512 VNNI (`_mm512_dpbusd_epi32`) + Lock-Free Worker Pool** — `Q4_K × Q8_K` and `Q6_K × Q8_K` verified against scalar reference (`0.10%` and `0.23%` relative error via `slab-core self-test`), plus `F32`, `F16`, `BF16`, `Q4_0`, `Q5_0`, `Q8_0`, `Q5_K`.
-6. **Built-In OpenAI + MCP Tool-Calling Server (`slab-core serve`)** — Loopback-hardened HTTP/1.1 server (`GET /health`, `GET /v1/models`, `POST /v1/chat/completions` JSON & SSE) with native `<tool_call>` parsing into standard OpenAI `tool_calls`, verified live against **[Unified-Memory MCP](https://github.com/MlkBlk-IT/unified-agent-env)** and integrated as a first-class engine in **[AVX-512 Studio](https://github.com/MlkBlk-IT/AVX512-Studio)**.
+6. **Built-In OpenAI + MCP Tool-Calling Server (`slab-core serve`)** — Loopback-hardened HTTP/1.1 server (`GET /health`, `GET /v1/models`, `POST /v1/chat/completions` JSON & SSE) with native `<tool_call>` parsing into standard OpenAI `tool_calls`, verified live against **[Unified-Memory MCP](https://github.com/MlkBlk-IT/unified-agent-env)** and integrated as a first-class engine in **[SlabStudio](https://github.com/MlkBlk-IT/AVX512-Studio)**.
 
 ---
 
@@ -130,7 +163,7 @@ slab-core serve Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf --port 1236 --max-sys-r
 ### Roadmap to Universal Open-Weight Coverage (`v1.1` → `v1.2`)
 Rather than manually rewriting 60+ rapidly evolving model graphs in Rust, **`v1.1`** brings the `SlabLLM` Direct-I/O + bounded-RAM allocator directly to an upstream **`ggml` / `llama.cpp` (MIT)** backend patch — unlocking **100% of open-weight families** (`Qwen`, `Meta Llama`, `GPT-OSS`, `Kimi`, `Mistral/Mixtral`, `DeepSeek V2/V3/R1`, `LFM2`, `GLM-4`, `Gemma 2/3/4`, `Inkling`, `Nemotron-H`, `Granite`, `Phi`, `Ernie`, `Laguna`, `MiniMax`) and **all quantizations including `MXFP4` and `IQ1..IQ4`** across **Windows AVX-512, macOS Metal/Apple Silicon, and Linux**.
 
-*(Inside **[AVX-512 Studio](https://github.com/MlkBlk-IT/AVX512-Studio)**, `SlabLLM` is already wired as a native `EngineAdapter` with automatic fallback to `llama.cpp` for models outside `v1.0`'s native list.)*
+*(Inside **[SlabStudio](https://github.com/MlkBlk-IT/AVX512-Studio)**, `SlabLLM` is already wired as a native `EngineAdapter` with automatic fallback to `llama.cpp` for models outside `v1.0`'s native list.)*
 
 ---
 
@@ -139,7 +172,7 @@ Rather than manually rewriting 60+ rapidly evolving model graphs in Rust, **`v1.
 - **[SlabLLM](https://github.com/MlkBlk-IT/SlabLLM)** *(MIT)* — Direct-I/O NVMe + Bounded-RAM CPU LLM Runtime (this repo)
 - **[Smart MCP Router](https://github.com/MlkBlk-IT/Smart-MCP-Router)** *(MIT)* — 4-Tool Frozen-Prefix Local MCP Meta-Router (`2,158 B` KV-locked prefix, `93.2%` median token reduction)
 - **[Unified Memory MCP](https://github.com/MlkBlk-IT/Unified-Memory-MCP)** *(MIT)* — Shared Multi-Agent SQLite FTS5 + Qdrant 384D ONNX Memory Bus (`1.21 ms` p50, `48.6 MB` RSS, live-verified with SlabLLM)
-- **[AVX-512 Studio](https://github.com/MlkBlk-IT/AVX512-Studio)** — Windows Desktop AI Workstation & Always-On Gateway powered by SlabLLM
+- **[SlabStudio](https://github.com/MlkBlk-IT/AVX512-Studio)** — Windows Desktop AI Workstation & Always-On Gateway powered by SlabLLM
 - **[ACT-AI](https://github.com/MlkBlk-IT/ACT-AI)** — Local AI Model Discovery, Hardware Fit & Supply-Chain Auditor (`Grade A–F`)
 - **[Aurora](https://github.com/MlkBlk-IT/aurora-android)** — Native Kotlin/Compose Android Client for Hermes Agent
 

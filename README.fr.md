@@ -4,7 +4,7 @@
 
 <br/>
 
-**[English](README.md) · [Français](README.fr.md) · [Patch & RFC `llama.cpp` (`v1.1.0`)](docs/RFC_LLAMA_CPP_UPSTREAM.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks JSON](benchmarks/phase3_4models_5reps.json) · [Téléchargements](https://github.com/MlkBlk-IT/SlabLLM/releases)**
+**[English](README.md) · [Français](README.fr.md) · [Patch & RFC `llama.cpp` (`v1.1.0`)](docs/RFC_LLAMA_CPP_UPSTREAM.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks JSON](benchmarks/phase3_4models_5reps.json) · [Rapport technique v3.9 FR](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf) · [EN](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) · [Téléchargements](https://github.com/MlkBlk-IT/SlabLLM/releases)**
 
 </div>
 
@@ -20,7 +20,40 @@ Sur un ordinateur portable **32 Go sans carte graphique dédiée (0 GPU)**, lanc
 - **Accélère les modèles MoE** via un cache d'experts adaptatif (`LFU-Decay`) + `Block-Grouped Prefill` (**96,9 % de hit**, **+36 % plus rapide que `llama.cpp` en prefill**, **53× plus rapide au chargement : `0,61 s`**).
 - **Fait tourner les gros modèles Dense (> RAM)** via streaming Ping-Pong NVMe asynchrone + **vérification spéculative multi-tokens sans perte (`Prompt-Lookup K=4`)** (**÷5,7 à ÷10 d'I/O SSD/token**, **×1,85 à ×4,15 plus rapide**, sortie bit-identique).
 - **Nouveau en `v1.1.0` — Patch minimal `ggml` / `llama.cpp` ([`patches/slabllm-v1.1-directio-ramcap.patch`](patches/slabllm-v1.1-directio-ramcap.patch), `142+/1-` lignes)** : compatible immédiatement avec les **60+ familles open-weight et toutes les quants** (`Llama`, `Qwen`, `Gemma`, `DeepSeek`, `Mistral`, `Kimi`, `GLM`, `Nemotron`, `Muse-Glimmer`, `IQ*`, `MXFP4`, Metal, AVX-512). Ajoute **`F_NOCACHE` sur macOS**, le gouverneur live **`--max-sys-ram-pct`** / **`--max-sys-ram-strict`** et l'auto-bascule `auto → dio` (**`12,16–13,09 tok/s`** sur `Qwen3-Coder-30B-A3B` à `82,9–85,8 %` RAM vs **`99,4 %` / `32,26 s`** sur LM Studio ; **`1,88 tok/s`** sur `Muse-Glimmer-1.5-30B` Dense à `70,1 %` RAM). Script 1-commande : [`scripts/bench_vs_mmap.py`](scripts/bench_vs_mmap.py) · Détails : [`docs/RFC_LLAMA_CPP_UPSTREAM.md`](docs/RFC_LLAMA_CPP_UPSTREAM.md).
-- **Intègre un serveur local OpenAI + Tool Calling MCP (`slab-core serve`)**, connecté nativement à **[AVX-512 Studio](https://github.com/MlkBlk-IT/AVX512-Studio)** et au bus **[Smart MCP Router + Unified Memory](https://github.com/MlkBlk-IT/unified-agent-env)**.
+- **Intègre un serveur local OpenAI + Tool Calling MCP (`slab-core serve`)**, connecté nativement à **[SlabStudio](https://github.com/MlkBlk-IT/AVX512-Studio)** et au bus **[Smart MCP Router + Unified Memory](https://github.com/MlkBlk-IT/unified-agent-env)**.
+
+---
+
+## SlabLLM v3.9 (2026-12-23, mesures)
+
+Etat du moteur : branche `slabllm-v39`, compile avec Clang/LLVM 23.1.7, 14 `ggml-cpu-*.dll`, 0 import `libomp140`, SHA-256 du serveur `CE1991094417C64B9AAC0F7DA756821E52122DEEFD5B8BB2E03EC5E4A6AC22E5`.
+
+Machine de test : Dell Latitude 5420, Core i7-1185G7, 32 Go de RAM, sans carte graphique dediee, Windows 11, CPU seul, 4 threads, `temperature=0`, `top_k=1`, `seed=42`, 64 tokens generes. Plafond RAM 75 %. Un run par ligne sauf mention. Donnees brutes : `benchmarks/v39/` dans l'arbre de developpement (pas encore publiees dans ce depot).
+
+| Modele | Run | Decode SlabLLM v3.9 | Decode reference | RAM max | Controle de sortie |
+|---|---|---:|---:|---:|---|
+| Flint 40B `Q4_K_M` | prompt court | `8.88 tok/s` | `4.36 tok/s` `llama.cpp` stock (session v3.8) | `71.7 %` | identique au stock, ecart logprob `0.000000` |
+| Flint 40B `Q4_K_M` | prompt long (~3 100 tokens) | `7.25 tok/s`, TTFT `68.1 s` | `4.51 tok/s`, TTFT `144.4 s` stock (session v3.8) | `72.2 %` | identique au stock |
+| NemoChonk 95B MXFP4 (53,38 Go, 2 splits) | court / soutenu | `3.22` / `3.20 tok/s` | pas de reference stock (ne tient pas en 32 Go avec mmap) | `72.0` / `72.2 %` | identique a v3.8 et au chemin repack |
+| Qwen4-35B-A3B `UD-IQ2_M` | court / long | `4.77` / `4.58 tok/s` | `5.04` / `4.61 tok/s` stock, meme session | `54.8` / `69.9 %` | identique au stock, ecart logprob `0.000000` |
+| Qwen3-Coder-30B-A3B | court / long | `13.09` / `6.17 tok/s` | `11.42` / `6.02 tok/s` v3.8, meme session | `62.2` / `72.1 %` | identique a v3.8 (court) |
+
+Changements depuis v3.8 :
+
+- **Noyaux GGUF brut avec l'ordre flottant du stock (« R »)** pour `Q4_K`, `Q2_K`, `Q4_0`, `IQ4_NL`, `MXFP4`. Les experts sont calcules directement depuis les octets GGUF, donc le temps de repack est de `0 ms`. Test unitaire : `32 160` comparaisons par type contre le noyau repacke stock, `0` difference, sur les builds `icelake`, `skylakex` et `haswell` (`Q2_K` n'est pas repacke sur `haswell`). `raw_computes = 0` sur tous les runs.
+- **Fusion gate + up, niveau 1** : le second `MUL_MAT_ID` d'une paire reutilise l'entree quantifiee et le routage du premier. Active sur Flint, Qwen4, Qwen3-Coder et LFM2.5. Son gain propre n'est pas encore isole.
+- **Correction du hash de la table des slots** : l'ancien hash ne gardait que l'index d'expert, chaque recherche parcourait de longues chaines sur le thread 0 pendant que les autres threads attendaient. Le decode Qwen4 passe d'environ `-27 %` contre stock (v3.8) a `-5.4 %` (court) et `-0.7 %` (long) dans la meme session.
+- **RAM** : pic le plus haut sur toute la batterie `72.9 %`. Une arene de 24 MiB (34 slots) a fait tourner Flint sans crash. Le trim dynamique rend les slots froids par `MEM_DECOMMIT` quand la RAM depasse le plafond. Mesure faite sur un portable 32 Go ; une machine 16 Go n'a pas ete testee.
+
+Rapport technique : [`SlabLLM_Technical_Report_v3.9_FR.pdf`](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf) · [`SlabLLM_Technical_Report_v3.9_EN.pdf`](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf).
+
+### Limites connues et feuille de route
+
+- **Flint prompt long, anomalie disque** : 3 runs ont donne `3.53`, `7.25` et `7.12 tok/s`. Le run lent a passe `11.5 s` en attente de lecture pendant le decode, contre environ `2.4 s` pour les autres. Cause pas encore identifiee.
+- **Demarrage a froid sur prompt court** : prefill Qwen4 court `8.89 tok/s` contre `14.06 tok/s` stock ; TTFT LFM2.5 court `1.56 s` contre `0.96 s` stock.
+- **NemoChonk 95B** : pas de reference stock, le modele depasse la RAM. Controles internes seulement (v3.8, chemin repack).
+- **Bruit de mesure** : le modele dense de controle a varie de `-3.4 %` a `+3.8 %` entre deux runs identiques. Les ecarts plus petits ne sont pas significatifs.
+- **Feuille de route** : `v3.9-b` (miss decode et prefill Qwen4, repack selectif des experts Q4_K chauds, noyaux bruts IQ2/IQ3) → `v4.0` hybride sur le portable Asus (16 Go RAM / 4 Go VRAM, non mesure) → `v1.0` production apres qualification multi-disques.
 
 ---
 
@@ -47,10 +80,10 @@ Sur un ordinateur portable **32 Go sans carte graphique dédiée (0 GPU)**, lanc
 
 <p align="center">
   <img src="screenshots/01-slabllm-live-ram-and-mcp.png" width="49%" alt="Preuve live SlabLLM 17,28 Go RAM <= 70% et Tool Call MCP" />
-  <img src="screenshots/02-avx512-studio-slabllm-engine.png" width="49%" alt="Intégration native de SlabLLM dans AVX-512 Studio" />
+  <img src="screenshots/02-avx512-studio-slabllm-engine.png" width="49%" alt="Intégration native de SlabLLM dans SlabStudio" />
 </p>
 <p align="center">
-  <img src="screenshots/03-avx512-studio-models.png" width="82%" alt="Bibliothèque GGUF locale d'AVX-512 Studio avec les 4 modèles MoE et Dense mesurés" />
+  <img src="screenshots/03-avx512-studio-models.png" width="82%" alt="Bibliothèque GGUF locale de SlabStudio avec les 4 modèles MoE et Dense mesurés" />
 </p>
 
 ---
@@ -70,7 +103,7 @@ RUSTFLAGS="-C target-cpu=native" cargo build --release
 ---
 
 ## Feuille de route vers 100 % des familles open-weight (`v1.1`)
-- **`v1.0.0` (disponible)** : noyau Rust autonome 930 Ko (`qwen3moe`, `minicpm5_moe`, `llama`, `muse-glimmer` ; 9 quantifications `F32..Q6_K`), serveur OpenAI + Tool Calling, intégration native dans **AVX-512 Studio** (repli auto `llama.cpp` pour les autres architectures).
+- **`v1.0.0` (disponible)** : noyau Rust autonome 930 Ko (`qwen3moe`, `minicpm5_moe`, `llama`, `muse-glimmer` ; 9 quantifications `F32..Q6_K`), serveur OpenAI + Tool Calling, intégration native dans **SlabStudio** (repli auto `llama.cpp` pour les autres architectures).
 - **`v1.1.0` (en préparation)** : greffe directe de notre allocateur `SlabLLM` Direct-I/O + cache d'experts borné dans un backend **`ggml` / `llama.cpp` (MIT)** pour couvrir **100 % des familles open-weight** (`Qwen`, `Meta Llama`, `GPT-OSS`, `Kimi`, `Mistral`, `DeepSeek`, `LFM`, `GLM`, `Gemma`, `Inkling`, `Nemotron`, `Granite`, `Phi`, `Ernie`, `Laguna`, `MiniMax`) et **toutes les quantifications dont `MXFP4`**, sur Windows AVX-512 et macOS Metal.
 
 ---

@@ -2,6 +2,14 @@
 
 All notable changes and verified measurements are documented here. Every metric comes from real runs on `Dell Latitude 5420` (`i7-1185G7`, `31.39 GiB` DDR4-3200, Intel Iris Xe, `0 GPU`, Kingston `SNV3S1000G` NVMe).
 
+## `v3.9` — 2026-12-23 (branch `slabllm-v39`, not yet released)
+
+- Build: Clang/LLVM 23.1.7, 14 `ggml-cpu-*.dll`, 0 `libomp140` imports, server SHA-256 `CE1991094417C64B9AAC0F7DA756821E52122DEEFD5B8BB2E03EC5E4A6AC22E5`.
+- Raw GGUF kernels with the stock float order (`Q4_K`, `Q2_K`, `Q4_0`, `IQ4_NL`, `MXFP4`), repack `0 ms`, unit test `32,160` comparisons per type with `0` differences.
+- Gate + up fusion level 1; slot table hash fix (Qwen4 decode `-5.4 %` / `-0.7 %` against stock, same session).
+- Flint `Q4_K_M`: `8.88 tok/s` short, `7.25 tok/s` long, output identical to stock. NemoChonk 95B MXFP4: `3.22` / `3.20 tok/s` under `72.2 %` RAM.
+- Known limits: one slow Flint long run out of three (`3.53 tok/s`, disk wait), cold start on short prompts, no stock reference for NemoChonk 95B.
+
 ## `v2.0.0` — 2026-12-21 (`SlabLLM Engine v2.0` — Native `ggml-slab` Deep Core Integration)
 
 ### What's New

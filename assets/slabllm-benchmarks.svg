@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 520" width="1400" height="520" role="img" aria-labelledby="t d">
-  <title id="t">SlabLLM Measured Benchmarks — Intel i7-1185G7 (32 GB RAM, 0 GPU, Kingston NVMe)</title>
-  <desc id="d">Verified 1 warmup + 5 repetitions median benchmarks across 4 MoE and Dense models up to 18.67 GB under a strict 70% PC RAM ceiling.</desc>
+  <title id="t">SlabLLM v3.9 Measured Benchmarks — Dell Latitude 5420, Intel i7-1185G7, 32 GB, CPU-only</title>
+  <desc id="d">Verified v3.9 decode speeds on a 32 GB CPU-only laptop. Peak RAM 72.9 percent. 16 GB not tested. Flint stock figures from the v3.8 session.</desc>
   <defs>
     <clipPath id="c"><rect width="1400" height="520" rx="28"/></clipPath>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -22,66 +22,65 @@
   <rect x="1" y="1" width="1398" height="518" rx="27" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
 
   <g font-family="Inter,'Segoe UI',system-ui,sans-serif">
-    <text x="56" y="54" font-size="26" font-weight="800" fill="#ffffff">Measured Laptop Benchmarks — Intel i7-1185G7 · 32 GB DDR4 · 0 GPU · PCIe Gen3 NVMe</text>
-    <text x="56" y="80" font-size="14" fill="#94a3b8">Protocol: 1 warmup + 5 measured runs (median ± IQR), threads=4, temp=0, max_ctx=512, FILE_FLAG_NO_BUFFERING (zero OS page cache). SMART D: cooled 64°C → 53°C (0% wear).</text>
+    <text x="56" y="48" font-size="24" font-weight="800" fill="#ffffff">SlabLLM v3.9 — Measured Laptop Benchmarks</text>
+    <text x="56" y="74" font-size="13.5" fill="#94a3b8">Dell Latitude 5420 · Intel i7-1185G7 · 32 GB · CPU-only · Flint stock figures from the v3.8 session</text>
 
-    <!-- Left Card: RAM & Cold Load vs llama.cpp -->
-    <rect x="56" y="106" width="612" height="378" rx="18" fill="rgba(7,16,34,0.52)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
-    <text x="82" y="140" font-size="16" font-weight="700" fill="#8ab4f8">1. System RAM Saturation &amp; Cold Start (Qwen3-Coder-30B-A3B · 17.28 GB)</text>
+    <!-- Left Card: Flint 40B vs stock -->
+    <rect x="56" y="96" width="612" height="368" rx="18" fill="rgba(7,16,34,0.52)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+    <text x="82" y="128" font-size="16" font-weight="700" fill="#8ab4f8">1. Flint 40B Q4_K_M vs stock llama.cpp</text>
 
-    <text x="82" y="178" font-size="13.5" font-weight="600" fill="#fca5a5">llama.cpp b13559 (-lm mmap, 1 run)</text>
-    <rect x="82" y="188" width="520" height="26" rx="8" fill="rgba(255,255,255,0.06)"/>
-    <rect x="82" y="188" width="510" height="26" rx="8" fill="#ea4335"/>
-    <text x="580" y="206" text-anchor="end" font-size="13" font-weight="800" fill="#ffffff">98.0% PC RAM (saturated!)</text>
+    <text x="82" y="160" font-size="13.5" font-weight="600" fill="#fca5a5">Court · stock 4.36 t/s</text>
+    <rect x="82" y="170" width="500" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
+    <rect x="82" y="170" width="99" height="24" rx="8" fill="#ea4335"/>
+    <text x="190" y="187" font-size="13" font-weight="800" fill="#fca5a5">4.36 t/s</text>
 
-    <text x="82" y="240" font-size="13.5" font-weight="600" fill="#a8e6b7">SlabLLM v1.0 Adaptive @ 70% Cap (5-rep median)</text>
-    <rect x="82" y="250" width="520" height="26" rx="8" fill="rgba(255,255,255,0.06)"/>
-    <rect x="82" y="250" width="319" height="26" rx="8" fill="#34a853"/>
-    <text x="392" y="268" text-anchor="end" font-size="13" font-weight="800" fill="#071022">61.3% PC RAM</text>
-    <text x="412" y="268" font-size="12.5" font-weight="600" fill="#a8e6b7">38.7% always free!</text>
+    <text x="82" y="216" font-size="13.5" font-weight="600" fill="#a8e6b7">Court · SlabLLM v3.9  8.88 t/s · 71.7 % RAM · bit-exact</text>
+    <rect x="82" y="226" width="500" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
+    <rect x="82" y="226" width="202" height="24" rx="8" fill="#34a853"/>
+    <text x="294" y="243" font-size="13" font-weight="800" fill="#a8e6b7">8.88 t/s</text>
 
-    <text x="82" y="302" font-size="13.5" font-weight="600" fill="#8ab4f8">SlabLLM v1.0 Low-RAM 6 GB Mode (66.9% on NVMe)</text>
-    <rect x="82" y="312" width="520" height="26" rx="8" fill="rgba(255,255,255,0.06)"/>
-    <rect x="82" y="312" width="237" height="26" rx="8" fill="#4285f4"/>
-    <text x="310" y="330" text-anchor="end" font-size="13" font-weight="800" fill="#ffffff">45.6% PC RAM</text>
-    <text x="330" y="330" font-size="12.5" font-weight="600" fill="#cbd5e1">2.35 tok/s · 54.4% free</text>
+    <text x="82" y="274" font-size="13.5" font-weight="600" fill="#fca5a5">Long · stock 4.51 t/s · TTFT 144.4 s</text>
+    <rect x="82" y="284" width="500" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
+    <rect x="82" y="284" width="102" height="24" rx="8" fill="#ea4335"/>
+    <text x="194" y="301" font-size="13" font-weight="800" fill="#fca5a5">4.51 t/s</text>
 
-    <!-- Cold Start Comparison Box -->
-    <rect x="82" y="362" width="560" height="98" rx="14" fill="rgba(66,133,244,0.12)" stroke="rgba(66,133,244,0.35)" stroke-width="1"/>
-    <text x="102" y="388" font-size="13.5" font-weight="700" fill="#eaf1ff">Cold Start + Prefill Head-to-Head (Qwen3-30B-A3B · 17.28 GB)</text>
-    <text x="102" y="414" font-size="13" fill="#cbd5e1">• Cold Load:  <tspan font-weight="800" fill="#a8e6b7">0.61 s</tspan> (SlabLLM) vs <tspan font-weight="700" fill="#fca5a5">32.52 s</tspan> (llama.cpp REPACK) → <tspan font-weight="800" fill="#fde68a">53× faster</tspan></text>
-    <text x="102" y="438" font-size="13" fill="#cbd5e1">• Prefill:      <tspan font-weight="800" fill="#a8e6b7">4.40 tok/s</tspan> (Block-Grouped) vs <tspan font-weight="700" fill="#fca5a5">3.23 tok/s</tspan> (llama.cpp) → <tspan font-weight="800" fill="#fde68a">+36% faster</tspan></text>
+    <text x="82" y="330" font-size="13.5" font-weight="600" fill="#a8e6b7">Long · SlabLLM v3.9  7.25 t/s · TTFT 68.1 s · 72.2 % RAM</text>
+    <rect x="82" y="340" width="500" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
+    <rect x="82" y="340" width="165" height="24" rx="8" fill="#34a853"/>
+    <text x="257" y="357" font-size="13" font-weight="800" fill="#a8e6b7">7.25 t/s</text>
 
-    <!-- Right Card: 4-Model Throughput Table -->
-    <rect x="692" y="106" width="652" height="378" rx="18" fill="rgba(7,16,34,0.52)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
-    <text x="718" y="140" font-size="16" font-weight="700" fill="#fde68a">2. 4 Distinct Models Verified (2 MoE + 2 Dense · 5-Rep Medians)</text>
+    <rect x="82" y="382" width="560" height="62" rx="14" fill="rgba(66,133,244,0.12)" stroke="rgba(66,133,244,0.35)" stroke-width="1"/>
+    <text x="102" y="406" font-size="13" fill="#cbd5e1">Court: logprob diff 0.000000 · MD5 = stock</text>
+    <text x="102" y="428" font-size="13" fill="#cbd5e1">Long: MD5 = stock · TTFT 68.1 s vs 144.4 s</text>
 
-    <!-- Bars -->
-    <text x="718" y="178" font-size="13" font-weight="700" fill="#ffffff">MiniCPM5-15B-A2.5B (8.49 GB MoE · 47.6% PC RAM)</text>
-    <rect x="718" y="186" width="460" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
-    <rect x="718" y="186" width="380" height="22" rx="6" fill="#34a853"/>
-    <text x="1192" y="202" font-size="13" font-weight="800" fill="#a8e6b7">5.72 tok/s</text>
+    <!-- Right Card: other models -->
+    <rect x="692" y="96" width="652" height="368" rx="18" fill="rgba(7,16,34,0.52)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+    <text x="718" y="128" font-size="16" font-weight="700" fill="#fde68a">2. Other verified v3.9 runs</text>
 
-    <text x="718" y="232" font-size="13" font-weight="700" fill="#ffffff">Qwen3-Coder-30B-A3B (17.28 GB MoE · 61.3% PC RAM · 96.9% hit)</text>
-    <rect x="718" y="240" width="460" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
-    <rect x="718" y="240" width="376" height="22" rx="6" fill="#4285f4"/>
-    <text x="1192" y="256" font-size="13" font-weight="800" fill="#8ab4f8">5.66 tok/s</text>
+    <text x="718" y="162" font-size="13" font-weight="700" fill="#ffffff">Qwen3-Coder 30B · Court · 62.2 % RAM</text>
+    <rect x="718" y="172" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
+    <rect x="718" y="172" width="268" height="22" rx="6" fill="#4285f4"/>
+    <text x="1160" y="188" font-size="13" font-weight="800" fill="#8ab4f8">13.09 t/s</text>
 
-    <text x="718" y="286" font-size="13" font-weight="700" fill="#ffffff">MiniCPM5-15B-A2.5B @ 4 GB NVMe-First (41.4% PC RAM · 55% SSD)</text>
-    <rect x="718" y="294" width="460" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
-    <rect x="718" y="294" width="265" height="22" rx="6" fill="#38bdf8"/>
-    <text x="1192" y="310" font-size="13" font-weight="800" fill="#7dd3fc">3.98 tok/s</text>
+    <text x="718" y="216" font-size="13" font-weight="700" fill="#ffffff">NemoChonk 95B MXFP4 (53.38 Go) · Court · 72.0 % RAM</text>
+    <rect x="718" y="226" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
+    <rect x="718" y="226" width="66" height="22" rx="6" fill="#38bdf8"/>
+    <text x="1160" y="242" font-size="13" font-weight="800" fill="#7dd3fc">3.22 t/s</text>
 
-    <text x="718" y="340" font-size="13" font-weight="700" fill="#ffffff">Muse-Glimmer-30B (14.61 GB DENSE · PingPong + SpecK4 · 69.2% RAM)</text>
-    <rect x="718" y="348" width="460" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
-    <rect x="718" y="348" width="128" height="22" rx="6" fill="#fbbc04"/>
-    <text x="1192" y="364" font-size="13" font-weight="800" fill="#fde68a">1.46 tok/s (0.79 std)</text>
+    <text x="718" y="270" font-size="13" font-weight="700" fill="#ffffff">NemoChonk 95B MXFP4 · Soutenu · 72.2 % RAM</text>
+    <rect x="718" y="280" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
+    <rect x="718" y="280" width="66" height="22" rx="6" fill="#38bdf8"/>
+    <text x="1160" y="296" font-size="13" font-weight="800" fill="#7dd3fc">3.20 t/s</text>
 
-    <text x="718" y="394" font-size="13" font-weight="700" fill="#ffffff">Nanbeige-4.3-33B (18.67 GB DENSE · PingPong + SpecK4 · 66.2% RAM)</text>
-    <rect x="718" y="402" width="460" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
-    <rect x="718" y="402" width="84" height="22" rx="6" fill="#fb923c"/>
-    <text x="1192" y="418" font-size="13" font-weight="800" fill="#fdba74">0.83 tok/s (×4.15)</text>
+    <text x="718" y="324" font-size="13" font-weight="700" fill="#ffffff">LFM2.5 8B · Long · stock 19.53 t/s · 44.4 % RAM · bit-exact</text>
+    <rect x="718" y="334" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
+    <rect x="718" y="334" width="400" height="22" rx="6" fill="#fbbc04"/>
+    <text x="1160" y="350" font-size="13" font-weight="800" fill="#fde68a">20.59 t/s</text>
 
-    <text x="718" y="462" font-size="12" fill="#94a3b8">All outputs bit-verified coherent · Lossless SpecK4 accepted 12/12 tokens (÷5.7 to ÷10 NVMe I/O/tok) · Reproducible script included.</text>
+    <text x="718" y="386" font-size="12.5" fill="#cbd5e1">LFM2.5 Long vs stock 19.53 t/s · same MD5 · logprob diff 0</text>
+    <text x="718" y="410" font-size="12.5" fill="#94a3b8">NemoChonk: no stock reference (model larger than 32 GB RAM)</text>
+    <text x="718" y="434" font-size="12.5" fill="#94a3b8">Flint Long figure: complement rerun 7.25 t/s (not the 3.53 disk run)</text>
+
+    <text x="56" y="492" font-size="12.5" font-weight="600" fill="#8fa8d8">Latitude 5420 i7-1185G7 32 GB CPU-only · peak RAM max 72.9 % · Repack 0 ms · raw_computes = 0 · 16 GB not tested</text>
   </g>
 </svg>
