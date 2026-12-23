@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 520" width="1400" height="520" role="img" aria-labelledby="t d">
   <title id="t">SlabLLM v3.9 Measured Benchmarks — Dell Latitude 5420, Intel i7-1185G7, 32 GB, CPU-only</title>
-  <desc id="d">Verified v3.9 decode speeds on a 32 GB CPU-only laptop. Peak RAM 72.9 percent. 16 GB not tested. Flint stock figures from the v3.8 session.</desc>
+  <desc id="d">Verified v3.9 decode speeds on a 32 GB CPU-only laptop. Peak RAM 73.0 percent. 16 GB not tested. Flint stock figures from the v3.8 session.</desc>
   <defs>
     <clipPath id="c"><rect width="1400" height="520" rx="28"/></clipPath>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -34,7 +34,7 @@
     <rect x="82" y="170" width="99" height="24" rx="8" fill="#ea4335"/>
     <text x="190" y="187" font-size="13" font-weight="800" fill="#fca5a5">4.36 t/s</text>
 
-    <text x="82" y="216" font-size="13.5" font-weight="600" fill="#a8e6b7">Court · SlabLLM v3.9  8.88 t/s · 71.7 % RAM · bit-exact</text>
+    <text x="82" y="216" font-size="13.5" font-weight="600" fill="#a8e6b7">Court · SlabLLM v3.9  8.88 t/s · 71.7 % RAM · MD5 + logprobs</text>
     <rect x="82" y="226" width="500" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
     <rect x="82" y="226" width="202" height="24" rx="8" fill="#34a853"/>
     <text x="294" y="243" font-size="13" font-weight="800" fill="#a8e6b7">8.88 t/s</text>
@@ -62,12 +62,12 @@
     <rect x="718" y="172" width="268" height="22" rx="6" fill="#4285f4"/>
     <text x="1160" y="188" font-size="13" font-weight="800" fill="#8ab4f8">13.09 t/s</text>
 
-    <text x="718" y="216" font-size="13" font-weight="700" fill="#ffffff">NemoChonk 95B MXFP4 (53.38 Go) · Court · 72.0 % RAM</text>
+    <text x="718" y="216" font-size="13" font-weight="700" fill="#ffffff">NemoChonk 95B (53.38 GB) · Court · 72.0 % RAM</text>
     <rect x="718" y="226" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
     <rect x="718" y="226" width="66" height="22" rx="6" fill="#38bdf8"/>
     <text x="1160" y="242" font-size="13" font-weight="800" fill="#7dd3fc">3.22 t/s</text>
 
-    <text x="718" y="270" font-size="13" font-weight="700" fill="#ffffff">NemoChonk 95B MXFP4 · Soutenu · 72.2 % RAM</text>
+    <text x="718" y="270" font-size="13" font-weight="700" fill="#ffffff">NemoChonk 95B · Sustained · 72.2 % RAM</text>
     <rect x="718" y="280" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
     <rect x="718" y="280" width="66" height="22" rx="6" fill="#38bdf8"/>
     <text x="1160" y="296" font-size="13" font-weight="800" fill="#7dd3fc">3.20 t/s</text>
@@ -81,6 +81,6 @@
     <text x="718" y="410" font-size="12.5" fill="#94a3b8">NemoChonk: no stock reference (model larger than 32 GB RAM)</text>
     <text x="718" y="434" font-size="12.5" fill="#94a3b8">Flint Long figure: complement rerun 7.25 t/s (not the 3.53 disk run)</text>
 
-    <text x="56" y="492" font-size="12.5" font-weight="600" fill="#8fa8d8">Latitude 5420 i7-1185G7 32 GB CPU-only · peak RAM max 72.9 % · Repack 0 ms · raw_computes = 0 · 16 GB not tested</text>
+    <text x="56" y="492" font-size="12.5" font-weight="600" fill="#8fa8d8">Latitude 5420 i7-1185G7 32 GB CPU-only · peak RAM max 73.0 % · R repack 0 ms · raw_computes = 0 · 16 GB not tested</text>
   </g>
 </svg>

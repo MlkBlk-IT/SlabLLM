@@ -2,6 +2,16 @@
 
 ![SlabLLM](assets/slabllm-hero.svg)
 
+<div align="center">
+
+[![Release](https://img.shields.io/github/v/release/MlkBlk-IT/SlabLLM?style=for-the-badge&labelColor=0b1f4d&color=34a853)](https://github.com/MlkBlk-IT/SlabLLM/releases)
+[![MIT](https://img.shields.io/badge/License-MIT-fbbc04?style=for-the-badge&labelColor=0b1f4d)](LICENSE)
+[![CPU](https://img.shields.io/badge/CPU--only-tested-4285f4?style=for-the-badge&labelColor=0b1f4d)](docs/open-research/INDEX.md)
+
+</div>
+
+**Inférence locale de modèles MoE sur NVMe.** SlabLLM met en cache les experts sous un budget RAM système. Les mesures ci-dessous proviennent d’un Dell sans GPU dédié.
+
 ## En bref
 
 - Flint 40B, prompt court, 8,88 contre 4,36 tok/s stock dans la session de référence v3.8. Les sessions diffèrent.
@@ -15,11 +25,11 @@ Graphique historique, protocole de la campagne indiqué dans la section des mesu
 
 ## Vérifier, reproduire, évaluer
 
-Technical report / Rapport technique · [EN](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) / [FR](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf)
+Technical report / Rapport technique · [![PDF EN](https://img.shields.io/badge/PDF-EN-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) / [![PDF FR](https://img.shields.io/badge/PDF-FR-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf)
 
-LM Studio vs SlabStudio · [EN](docs/reports/LMStudio_vs_SlabStudio_v3.9_EN.pdf) / [FR](docs/reports/LMStudio_vs_SlabStudio_v3.9_FR.pdf)
+LM Studio vs SlabStudio · [![PDF EN](https://img.shields.io/badge/PDF-EN-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/LMStudio_vs_SlabStudio_v3.9_EN.pdf) / [![PDF FR](https://img.shields.io/badge/PDF-FR-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/LMStudio_vs_SlabStudio_v3.9_FR.pdf)
 
-Four engines / Quatre moteurs · [EN](docs/reports/Desktop_4Engines_Comparison_v3.9_EN.pdf) / [FR](docs/reports/Desktop_4Engines_Comparison_v3.9_FR.pdf)
+Four engines / Quatre moteurs · [![PDF EN](https://img.shields.io/badge/PDF-EN-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/Desktop_4Engines_Comparison_v3.9_EN.pdf) / [![PDF FR](https://img.shields.io/badge/PDF-FR-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/Desktop_4Engines_Comparison_v3.9_FR.pdf)
 
 [Recherche ouverte et revue par les pairs](docs/open-research/INDEX.md)
 
