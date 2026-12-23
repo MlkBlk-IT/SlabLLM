@@ -1,3 +1,37 @@
+[English](README.md) · [Français](README.fr.md)
+
+![SlabLLM](assets/slabllm-hero.svg)
+
+## En bref
+
+- Flint 40B, prompt court, 8,88 contre 4,36 tok/s stock dans la session de référence v3.8. Les sessions diffèrent.
+- NemoChonk 95B, 49,72 GiB sur disque dans le comparatif, environ 3,20 tok/s en soutenu dans la batterie v3.9. Aucune référence stock comparable.
+- Finition R, repack 0 ms sur les types couverts, 32 160 comparaisons par type rapportées. `raw_computes = 0` est un compteur, sans preuve autonome d’exactitude.
+- Pic de la batterie 72,9792 %, soit 73,0 % arrondi. Le comparatif quatre moteurs atteint 71,64 % pour SlabStudio.
+
+![Historical benchmark chart](assets/slabllm-benchmarks.svg)
+
+Graphique historique, protocole de la campagne indiqué dans la section des mesures archivées.
+
+## Vérifier, reproduire, évaluer
+
+Technical report / Rapport technique · [EN](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) / [FR](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf)
+
+LM Studio vs SlabStudio · [EN](docs/reports/LMStudio_vs_SlabStudio_v3.9_EN.pdf) / [FR](docs/reports/LMStudio_vs_SlabStudio_v3.9_FR.pdf)
+
+Four engines / Quatre moteurs · [EN](docs/reports/Desktop_4Engines_Comparison_v3.9_EN.pdf) / [FR](docs/reports/Desktop_4Engines_Comparison_v3.9_FR.pdf)
+
+[Recherche ouverte et revue par les pairs](docs/open-research/INDEX.md)
+
+[SlabStudio-Portable](https://github.com/MlkBlk-IT/AVX512-Studio/releases)
+
+## Démarrage rapide
+
+[Téléchargements SlabLLM](https://github.com/MlkBlk-IT/SlabLLM/releases) · Commandes de compilation et d’inférence dans les archives ci-dessous.
+
+<details>
+<summary>Architecture, noyaux et historique</summary>
+
 <div align="center">
 
 <img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg" width="100%" alt="SlabLLM v1.0 — Moteur LLM CPU Direct-I/O NVMe à RAM Bornée" />
@@ -102,6 +136,12 @@ RUSTFLAGS="-C target-cpu=native" cargo build --release
 
 ---
 
+
+</details>
+
+<details>
+<summary>Versions précédentes et feuille de route</summary>
+
 ## Feuille de route vers 100 % des familles open-weight (`v1.1`)
 - **`v1.0.0` (disponible)** : noyau Rust autonome 930 Ko (`qwen3moe`, `minicpm5_moe`, `llama`, `muse-glimmer` ; 9 quantifications `F32..Q6_K`), serveur OpenAI + Tool Calling, intégration native dans **SlabStudio** (repli auto `llama.cpp` pour les autres architectures).
 - **`v1.1.0` (en préparation)** : greffe directe de notre allocateur `SlabLLM` Direct-I/O + cache d'experts borné dans un backend **`ggml` / `llama.cpp` (MIT)** pour couvrir **100 % des familles open-weight** (`Qwen`, `Meta Llama`, `GPT-OSS`, `Kimi`, `Mistral`, `DeepSeek`, `LFM`, `GLM`, `Gemma`, `Inkling`, `Nemotron`, `Granite`, `Phi`, `Ernie`, `Laguna`, `MiniMax`) et **toutes les quantifications dont `MXFP4`**, sur Windows AVX-512 et macOS Metal.
@@ -109,3 +149,6 @@ RUSTFLAGS="-C target-cpu=native" cargo build --release
 ---
 
 <sub>Conception, vision système, orchestration et validation empirique : **Malik Belkacemi ([MlkBlk-IT](https://github.com/MlkBlk-IT))**, Montréal. Licence MIT.</sub>
+
+
+</details>

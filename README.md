@@ -1,3 +1,37 @@
+[English](README.md) · [Français](README.fr.md)
+
+![SlabLLM](assets/slabllm-hero.svg)
+
+## At a Glance
+
+- Flint 40B, short prompt, 8.88 vs 4.36 tok/s stock from the v3.8 reference session. Sessions differ.
+- NemoChonk 95B, 49.72 GiB on disk in the comparison, about 3.20 tok/s sustained in the v3.9 battery. No comparable stock reference.
+- R finish, 0 ms repack on covered types, 32,160 reported comparisons per type. `raw_computes = 0` is a counter and does not independently prove exactness.
+- Battery peak 72.9792%, rounded to 73.0%. SlabStudio peaked at 71.64% in the four-engine comparison.
+
+![Historical benchmark chart](assets/slabllm-benchmarks.svg)
+
+Historical chart, with its measurement protocol in the archived benchmarks section.
+
+## Verify / Reproduce / Peer Review
+
+Technical report / Rapport technique · [EN](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) / [FR](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf)
+
+LM Studio vs SlabStudio · [EN](docs/reports/LMStudio_vs_SlabStudio_v3.9_EN.pdf) / [FR](docs/reports/LMStudio_vs_SlabStudio_v3.9_FR.pdf)
+
+Four engines / Quatre moteurs · [EN](docs/reports/Desktop_4Engines_Comparison_v3.9_EN.pdf) / [FR](docs/reports/Desktop_4Engines_Comparison_v3.9_FR.pdf)
+
+[Open Research & Peer Review](docs/open-research/INDEX.md)
+
+[SlabStudio-Portable](https://github.com/MlkBlk-IT/AVX512-Studio/releases)
+
+## Quick Start
+
+[SlabLLM releases](https://github.com/MlkBlk-IT/SlabLLM/releases) · Build and inference commands are preserved below.
+
+<details>
+<summary>Architecture, kernels and history</summary>
+
 <div align="center">
 
 <img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg" width="100%" alt="SlabLLM v1.0 — Zero-OS-Cache Direct-I/O NVMe + Bounded-RAM LLM Runtime" />
@@ -154,6 +188,12 @@ slab-core serve Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf --port 1236 --max-sys-r
 
 ---
 
+
+</details>
+
+<details>
+<summary>Previous versions and roadmap</summary>
+
 ## Architecture Support & Transparent Roadmap
 
 ### Supported Natively in `slab-core v1.0.0` (Verified Bit-Exact)
@@ -179,3 +219,6 @@ Rather than manually rewriting 60+ rapidly evolving model graphs in Rust, **`v1.
 ---
 
 <sub>Vision, systems architecture, orchestration & empirical verification by **Malik Belkacemi ([MlkBlk-IT](https://github.com/MlkBlk-IT))** — IT student in Montréal (`0 GPU`, `$0` budget, AI-assisted & benchmark-verified). MIT License.</sub>
+
+
+</details>
