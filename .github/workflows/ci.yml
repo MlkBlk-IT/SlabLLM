@@ -16,10 +16,6 @@ jobs:
             os: windows-latest
             rustflags: "-C target-feature=+avx2,+fma"
             bin: slab-core.exe
-          - name: macos-arm64-apple-silicon
-            os: macos-15
-            rustflags: ""
-            bin: slab-core
           - name: linux-x64
             os: ubuntu-latest
             rustflags: ""
