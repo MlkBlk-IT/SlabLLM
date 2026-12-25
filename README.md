@@ -1,8 +1,13 @@
+<p align="center"><a href="https://github.com/MlkBlk-IT/SlabLLM/releases/tag/v5.1.0-christmas"><img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabstack-christmas-2026-hero.svg" alt="SlabStack Christmas Mega Release 2026 — 95B to 763B MoE on a 32GB CPU-only Laptop" width="100%" /></a></p>
+
+> [!IMPORTANT]
+> **Christmas Mega Release 2026 — the bounded-RAM CPU MoE inference engine at the core of the stack (llama.cpp / ggml, NVMe Direct-I/O slab cache, AVX-512, 0 GPU).**
+> [1-Click Portable ZIP](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SlabStack-Christmas-2026-Windows-Portable.zip) (`111.94 MiB`, SHA-256 `7DA006EA…4649`) · [Release v5.1.0-christmas](https://github.com/MlkBlk-IT/SlabLLM/releases/tag/v5.1.0-christmas) · [Monograph EN (43 p.)](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SlabLLM_Complete_Monograph_2026_EN.pdf) · [Monographie FR (41 p.)](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SlabLLM_Monographie_Complete_2026_FR.pdf) · [Executive Brief (11 p.)](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SlabLLM_Executive_Brief_2026_Simple.pdf)
+
 > **SlabLLM v5.1.0 — bounded-RAM CPU MoE inference engine (llama.cpp / GGUF / AVX512, 0 GPU).** Gemma-4-26B-A4B Q4_K_M: **20.46 t/s** prefill (+30.6%), **3.58 t/s** decode (+10.5%), **75.90%** hit rate, **71.33%** peak RAM, bit-exact.
 
 [English](README.md) · [Français](README.fr.md)
 
-<a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/assets/slabllm-hero.svg"><img src="assets/slabllm-hero.svg" alt="SlabLLM" width="100%" /></a>
 
 <div align="center">
 
@@ -73,7 +78,6 @@ Four engines / Quatre moteurs · [![PDF EN](https://img.shields.io/badge/PDF-EN-
 
 <div align="center">
 
-<a href="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg"><img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg" width="100%" alt="SlabLLM v5.1.0 — Zero-OS-Cache Direct-I/O NVMe + Bounded-RAM LLM Runtime" /></a>
 
 <br/>
 
@@ -311,6 +315,6 @@ Part of the **[MlkBlk-IT local-first AI stack](https://github.com/MlkBlk-IT)** �
 - **[SlabStudio](https://github.com/MlkBlk-IT/AVX512-Studio)** `v6.4.1` — CPU-first Windows LLM workstation & gateway
 - **[Smart-MCP-Router](https://github.com/MlkBlk-IT/Smart-MCP-Router)** `v3.5.0` — `99.1%` MCP token savings
 - **[Unified-Memory-MCP](https://github.com/MlkBlk-IT/Unified-Memory-MCP)** `v1.0.0` — shared memory bus (`SQLite FTS5` + `Qdrant 384D`)
-- **[ACT-AI](https://github.com/MlkBlk-IT/ACT-AI)** `v3.0.0-preview` — `3,066` open-weights catalog & supply-chain audit
+- **[ACT-AI](https://github.com/MlkBlk-IT/ACT-AI)** `v3.3.1 Free Complete` — `3,066` open-weights catalog & supply-chain audit
 
 Topics: `#local-llm` `#cpu-inference` `#zero-gpu` `#model-context-protocol` `#ai-agents` `#rag` `#open-source` `#windows` `#llama-cpp` `#gguf`
