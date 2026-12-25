@@ -14,7 +14,7 @@
 [![Release](https://img.shields.io/github/v/release/MlkBlk-IT/SlabLLM?style=for-the-badge&labelColor=0b1f4d&color=34a853)](https://github.com/MlkBlk-IT/SlabLLM/releases)
 [![MIT](https://img.shields.io/badge/License-MIT-fbbc04?style=for-the-badge&labelColor=0b1f4d)](LICENSE)
 [![CPU](https://img.shields.io/badge/CPU--only-tested-4285f4?style=for-the-badge&labelColor=0b1f4d)](docs/open-research/INDEX.md)
-
+  <a href="https://github.com/MlkBlk-IT/SlabLLM/stargazers"><img src="https://img.shields.io/github/stars/MlkBlk-IT/SlabLLM?style=for-the-badge&logo=github&label=Stars&color=F59E0B&labelColor=0b1f4d" alt="GitHub stars" /></a>
 </div>
 
 **Local MoE inference with NVMe expert caching.** SlabLLM manages expert residency under a system RAM budget. The results below come from a Dell without a dedicated GPU.
