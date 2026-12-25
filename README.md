@@ -121,7 +121,7 @@ Same-host A/B vs v5.0.1 (`-c 8192`, Gemma-4-26B-A4B Q4_K_M, `temp=0`, `seed=42`,
 
 ## SlabLLM v3.9 (2026-12-23, measured)
 
-Engine state: branch `slabllm-v39`, built with Clang/LLVM 23.1.7, 14 `ggml-cpu-*.dll`, 0 `libomp140` imports, server SHA-256 `CE1991094417C64B9AAC0F7DA756821E52122DEEFD5B8BB2E03EC5E4A6AC22E5`.
+Engine state: branch `main`, built with Clang/LLVM 23.1.7, 14 `ggml-cpu-*.dll`, 0 `libomp140` imports, server SHA-256 `CE1991094417C64B9AAC0F7DA756821E52122DEEFD5B8BB2E03EC5E4A6AC22E5`.
 
 Test machine: Dell Latitude 5420, Core i7-1185G7, 32 GB RAM, no discrete GPU, Windows 11, CPU only, 4 threads, `temperature=0`, `top_k=1`, `seed=42`, 64 generated tokens. RAM cap 75 %. One run per line unless stated. Raw data: `benchmarks/v39/` in the development tree (not yet published in this repository).
 
