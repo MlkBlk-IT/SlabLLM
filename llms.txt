@@ -1,0 +1,33 @@
+# SlabLLM
+
+> v5.1.0 (MIT) — bounded-RAM CPU MoE inference engine: native NVMe Direct-I/O ggml-slab expert cache inside llama.cpp/ggml, AVX-512/VNNI kernels, 0 GPU.
+
+## Key facts
+- Verified (Dell Latitude 5420, CPU-only, Gemma-4-26B-A4B Q4_K_M, -c 8192, temp=0, seed=42): PP 20.46 t/s (+30.6% vs v5.0.1 baseline), TG 3.58 t/s (+10.5%), load 6.62 s (-6.9%), hit 75.90% (+5.29 pts), NVMe read -21.6%, /slab/stats max 104.27 ms (-89.2%), RAM peak 71.33%, bit-exact.
+- License: MIT.
+
+## Links
+- Repository: https://github.com/MlkBlk-IT/SlabLLM
+- Releases: https://github.com/MlkBlk-IT/SlabLLM/releases
+- Maintainer: Malik Belkacemi (MlkBlk-IT), Montreal, Canada
+
+## Ecosystem (16 active repositories)
+- [https://github.com/MlkBlk-IT/MlkBlk-IT](https://github.com/MlkBlk-IT/MlkBlk-IT) — profile, unified overview, FR + EN README
+- [https://github.com/MlkBlk-IT/SlabLLM](https://github.com/MlkBlk-IT/SlabLLM) — v5.1.0 (MIT) bounded-RAM NVMe Direct-I/O MoE inference engine inside llama.cpp/ggml
+- [https://github.com/MlkBlk-IT/AVX512-Studio](https://github.com/MlkBlk-IT/AVX512-Studio) — SlabStudio v6.4.1, CPU-first Windows LLM workstation (embeds SlabLLM v5.1.0)
+- [https://github.com/MlkBlk-IT/Smart-MCP-Router](https://github.com/MlkBlk-IT/Smart-MCP-Router) — v3.5.0 (MIT) local MCP meta-router, 99.1% token savings
+- [https://github.com/MlkBlk-IT/Unified-Memory-MCP](https://github.com/MlkBlk-IT/Unified-Memory-MCP) — v1.0.0 (MIT) shared multi-agent memory bus, SQLite FTS5 + Qdrant 384D ONNX
+- [https://github.com/MlkBlk-IT/ACT-AI](https://github.com/MlkBlk-IT/ACT-AI) — v3.0.0-preview, 3,066 open-weights models catalog + supply-chain audit
+- [https://github.com/MlkBlk-IT/ViaRoma](https://github.com/MlkBlk-IT/ViaRoma) — ALPHA OpenAI-compatible MCP + API router (Python/FastAPI)
+- [https://github.com/MlkBlk-IT/FocusDopa-Android](https://github.com/MlkBlk-IT/FocusDopa-Android) — Android 14 focus & productivity app (APK via GitHub Actions)
+- [https://github.com/MlkBlk-IT/awesome-mcp-servers](https://github.com/MlkBlk-IT/awesome-mcp-servers) — curated MCP servers list
+- [https://github.com/MlkBlk-IT/hermes-environment](https://github.com/MlkBlk-IT/hermes-environment) — verified Hermes Agent runtime record (v0.23.6, 624 sessions)
+- [https://github.com/MlkBlk-IT/Lab-SRV1](https://github.com/MlkBlk-IT/Lab-SRV1) — cybersecurity lab: Active Directory, Windows Server 2025, Hyper-V
+- [https://github.com/MlkBlk-IT/LoFT](https://github.com/MlkBlk-IT/LoFT) — CPU-only LoRA fine-tuning & TIES merging lab (LFM3-1.7B)
+- [https://github.com/MlkBlk-IT/OpenClaw](https://github.com/MlkBlk-IT/OpenClaw) — hybrid local+cloud AI architecture methodology lab
+- [https://github.com/MlkBlk-IT/Redmi-Note-10-HomeLab](https://github.com/MlkBlk-IT/Redmi-Note-10-HomeLab) — Redmi Note 10 as Linux home-lab server (netns, eBPF, zram)
+- [https://github.com/MlkBlk-IT/smart-ram-booster](https://github.com/MlkBlk-IT/smart-ram-booster) — Windows 11 dependency-aware RAM optimizer (C# Win32)
+- [https://github.com/MlkBlk-IT/unified-agent-env](https://github.com/MlkBlk-IT/unified-agent-env) — blueprint for one local MCP microkernel
+
+## Keywords
+local-llm, cpu-inference, zero-gpu, llama.cpp, gguf, moe, avx512, model-context-protocol, mcp, ai-agents, rag, qdrant, sqlite-fts5, windows, open-source

@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "SlabLLM"
+version: "5.1.0"
+date-released: "2026-12-25"
+abstract: >-
+  Bounded-RAM CPU MoE inference engine with native NVMe Direct-I/O ggml-slab expert cache inside llama.cpp/ggml.
+authors:
+  - family-names: Belkacemi
+    given-names: Malik
+    alias: MlkBlk-IT
+    affiliation: "EMICA, Montreal, Canada"
+license: MIT
+repository-code: "https://github.com/MlkBlk-IT/SlabLLM"
+url: "https://github.com/MlkBlk-IT/SlabLLM"
+keywords:
+  - llm
+  - llama-cpp
+  - moe
+  - gguf
+  - avx512
+  - local-llm
+  - cpu-inference
+  - quantization
+  - edge-ai
+  - open-source
