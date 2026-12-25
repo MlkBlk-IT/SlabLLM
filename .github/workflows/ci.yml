@@ -1,4 +1,4 @@
-name: CI — Build & Self-Test (Windows, macOS, Linux)
+name: CI — Build & Self-Test (Windows, Linux)
 
 on:
   push:

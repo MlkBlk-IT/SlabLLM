@@ -1,10 +1,15 @@
-name: Release — Cross-Platform Binaries (Windows, macOS, Linux)
+name: Release — Cross-Platform Binaries (Windows, Linux)
 
 on:
   push:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      macos:
+        description: "Also build the optional macOS arm64 archive (GitHub-hosted macOS capacity is not guaranteed)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,11 +30,6 @@ jobs:
             rustflags: "-C target-feature=+avx2,+fma"
             bin: slab-core.exe
             archive: zip
-          - target_name: slab-core-macos-arm64
-            os: macos-15
-            rustflags: ""
-            bin: slab-core
-            archive: tar.gz
           - target_name: slab-core-linux-x64
             os: ubuntu-latest
             rustflags: ""
@@ -75,9 +75,38 @@ jobs:
           name: ${{ matrix.target_name }}
           path: dist/${{ matrix.target_name }}.*
 
+  # Optional macOS arm64 archive. GitHub-hosted macos-15 runners are capacity
+  # constrained (a job can stay queued and be cancelled after 15 min with
+  # "not acquired by Runner of type hosted"), so macOS is kept OFF the blocking
+  # release path: it runs only on manual dispatch with `macos: true` and its
+  # failure/cancellation cannot fail the run (continue-on-error).
+  package-macos:
+    if: github.event_name == 'workflow_dispatch' && inputs.macos == true
+    continue-on-error: true
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build release binary
+        working-directory: crates/slab-core
+        run: cargo build --release
+      - name: Self-test
+        working-directory: crates/slab-core
+        run: ./target/release/slab-core self-test
+      - name: Package archive (macOS)
+        run: |
+          mkdir -p "dist/slab-core-macos-arm64"
+          cp "crates/slab-core/target/release/slab-core" "dist/slab-core-macos-arm64/"
+          cp LICENSE THIRD_PARTY_NOTICES.md README.md "dist/slab-core-macos-arm64/"
+          tar -czf "dist/slab-core-macos-arm64.tar.gz" -C dist "slab-core-macos-arm64"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slab-core-macos-arm64
+          path: dist/slab-core-macos-arm64.tar.gz
+
   publish-release:
     needs: package
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') && inputs.macos != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
