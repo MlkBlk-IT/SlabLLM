@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 512" width="1000" height="512" role="img" aria-labelledby="t d">
+  <title id="t">SlabLLM v5.1.0 — Same-Host A/B vs Baseline v5.0.1</title>
+  <desc id="d">Gemma-4-26B-A4B Q4_K_M · ctx 8192 · temp 0 · seed 42 · Dell Latitude 5420 · CPU-only · D:/Temp/ab_v51_results.json</desc>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1a2e"/><stop offset="1" stop-color="#14273f"/></linearGradient></defs>
+  <rect width="1000" height="512" rx="22" fill="url(#g)"/>
+  <rect x="1" y="1" width="998" height="510" rx="21" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+  <rect x="40" y="34" width="8" height="44" rx="4" fill="#17A398"/>
+  <text x="62" y="56" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="24" font-weight="800" fill="#ffffff">SlabLLM v5.1.0 — Same-Host A/B vs Baseline v5.0.1</text>
+  <text x="62" y="80" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="13.5" fill="#94a3b8">Gemma-4-26B-A4B Q4_K_M · ctx 8192 · temp 0 · seed 42 · Dell Latitude 5420 · CPU-only · D:/Temp/ab_v51_results.json</text>
+  <text x="44" y="140" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="15" fill="#cbd5e1">Prefill (PP)</text>
+  <text x="956" y="140" text-anchor="end" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="16" font-weight="700" fill="#eaf7f4">20.46 t/s</text>
+  <text x="44" y="158" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="12" fill="#7f96b3">v5.0.1 baseline 15.67 t/s · +30.6%</text>
+  <line x1="44" y1="166" x2="956" y2="166" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <text x="44" y="186" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="15" fill="#cbd5e1">Decode (TG)</text>
+  <text x="956" y="186" text-anchor="end" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="16" font-weight="700" fill="#eaf7f4">3.58 t/s</text>
+  <text x="44" y="204" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="12" fill="#7f96b3">v5.0.1 baseline 3.24 t/s · +10.5%</text>
+  <line x1="44" y1="212" x2="956" y2="212" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <text x="44" y="232" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="15" fill="#cbd5e1">Model load</text>
+  <text x="956" y="232" text-anchor="end" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="16" font-weight="700" fill="#eaf7f4">6.62 s</text>
+  <text x="44" y="250" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="12" fill="#7f96b3">v5.0.1 baseline 7.10 s · -6.9%</text>
+  <line x1="44" y1="258" x2="956" y2="258" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <text x="44" y="278" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="15" fill="#cbd5e1">Expert hit rate</text>
+  <text x="956" y="278" text-anchor="end" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="16" font-weight="700" fill="#eaf7f4">75.90%</text>
+  <text x="44" y="296" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="12" fill="#7f96b3">v5.0.1 baseline 70.61% · +5.29 pts</text>
+  <line x1="44" y1="304" x2="956" y2="304" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <text x="44" y="324" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="15" fill="#cbd5e1">/slab/stats worst latency</text>
+  <text x="956" y="324" text-anchor="end" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="16" font-weight="700" fill="#eaf7f4">104.27 ms</text>
+  <text x="44" y="342" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="12" fill="#7f96b3">v5.0.1 baseline 967.68 ms · -89.2%</text>
+  <line x1="44" y1="350" x2="956" y2="350" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <text x="44" y="370" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="15" fill="#cbd5e1">RAM peak</text>
+  <text x="956" y="370" text-anchor="end" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="16" font-weight="700" fill="#eaf7f4">71.33%</text>
+  <text x="44" y="388" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="12" fill="#7f96b3">under the 75% guard · 0 exceedance</text>
+  <line x1="44" y1="396" x2="956" y2="396" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <text x="44" y="416" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="15" fill="#cbd5e1">Output identity</text>
+  <text x="956" y="416" text-anchor="end" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="16" font-weight="700" fill="#eaf7f4">bit-exact</text>
+  <text x="44" y="434" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="12" fill="#7f96b3">content_sha 37c6d495b2cbb010 on both sides</text>
+  <line x1="44" y1="442" x2="956" y2="442" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <text x="44" y="490" font-family="Inter,'Segoe UI',system-ui,sans-serif" font-size="12" fill="#8fa8d8">SlabLLM Engine v5.1.0 · MIT · n=1 per side · measured 2026-12-25</text>
+</svg>

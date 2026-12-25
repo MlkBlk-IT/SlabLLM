@@ -1,4 +1,5 @@
-# SlabLLM — Personalized Outreach Email Drafts (Review Before Sending)
+> Historical archive — these outreach templates describe the `slab-core` v1.0.0 era. Current release: `v5.1.0`.
+# SlabLLM — Personalized Outreach Email Drafts (historical — v1.0.0 era, review before sending)
 
 > **IMPORTANT:** Do NOT send these emails until the `v1.0.0` GitHub Release binaries & screenshots are live on `https://github.com/MlkBlk-IT/SlabLLM/releases`. Review every recipient and send manually from your own Gmail (or connect the Gmail plugin in Antigravity Plugins Manager if you want these saved directly as Gmail Drafts).
 

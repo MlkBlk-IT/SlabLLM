@@ -83,7 +83,7 @@ La vitesse mémoire n’est pas résolue entre les sources : le rapport v3.9 ind
 | 4 | 15 255 | 2,90 | 1,42 | 74,09 | 12,69 | 57,23 | 1 102,89 | 0,00 | 0 |
 | 5 | 14 193 | 2,28 | 1,31 | 74,87 | 12,70 | 51,86 | 1 099,82 | 0,00 | 0 |
 
-![Chart 1](charts/chart1_qwen38_177b_5run.png)
+<a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/charts/chart1_qwen38_177b_5run.png"><img src="charts/chart1_qwen38_177b_5run.png" alt="Chart 1" width="100%" /></a>
 
 Les pics RAM sont des échantillons à 1 seconde. Le delta d’écriture NVMe physique n’a pas été mesuré. La série précède le pooling à quatre handles.
 
@@ -91,7 +91,7 @@ Les pics RAM sont des échantillons à 1 seconde. Le delta d’écriture NVMe ph
 
 [MEASURED] La bande passante NVMe observée sur 177B est restée à 1 099,82–1 120,63 Mo/s. Une exclusion Defender seule n’a pas relevé ce plafond. Une sonde ultérieure a mesuré 1 258 Mo/s sur un handle et 2 630 Mo/s avec le pooling à quatre handles, +109 %. IoRing reste optionnel. Il s’agit d’un débit brut, pas de jetons par seconde.
 
-![Chart 2](charts/chart2_nvme_4handle.png)
+<a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/charts/chart2_nvme_4handle.png"><img src="charts/chart2_nvme_4handle.png" alt="Chart 2" width="100%" /></a>
 
 ### 6.3 Télémétrie multi-bus en charge
 
@@ -111,7 +111,7 @@ Les pics RAM sont des échantillons à 1 seconde. Le delta d’écriture NVMe ph
 
 La table de télémétrie n’enregistre pas de compteur de mémoire Active. Le graphique 3 ne trace donc que les compteurs standby et modified consignés. 75 Mio = 0,073 Gio ; 102 Mio = 0,100 Gio.
 
-![Chart 3](charts/chart3_latency_ram.png)
+<a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/charts/chart3_latency_ram.png"><img src="charts/chart3_latency_ram.png" alt="Chart 3" width="100%" /></a>
 
 C: et D: partagent un contrôleur NVMe. Pendant la même classe de charge, un chemin de téléchargement est passé de 130 Mo/s à 13,9 Mo/s, et un chemin de copie USB de 32,3 Mo/s à 17,8 Mo/s après saturation du cache SLC. Une ETA statique ne suit pas ce changement.
 
@@ -150,7 +150,7 @@ Ports en boucle locale consignés dans les fichiers publics locaux : 1235 infér
 
 ## 9. Prédictions, directions futures et feuille de route
 
-![Chart 4](charts/chart4_amdahl_envelope.png)
+<a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/charts/chart4_amdahl_envelope.png"><img src="charts/chart4_amdahl_envelope.png" alt="Chart 4" width="100%" /></a>
 
 | Cible | Valeur | Marque |
 | --- | --- | --- |

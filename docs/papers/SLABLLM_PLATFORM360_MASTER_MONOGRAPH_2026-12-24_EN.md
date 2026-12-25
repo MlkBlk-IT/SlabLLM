@@ -83,7 +83,7 @@ Memory speed is unresolved across sources: the v3.9 report states DDR4-3200; the
 | 4 | 15,255 | 2.90 | 1.42 | 74.09 | 12.69 | 57.23 | 1,102.89 | 0.00 | 0 |
 | 5 | 14,193 | 2.28 | 1.31 | 74.87 | 12.70 | 51.86 | 1,099.82 | 0.00 | 0 |
 
-![Chart 1](charts/chart1_qwen38_177b_5run.png)
+<a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/charts/chart1_qwen38_177b_5run.png"><img src="charts/chart1_qwen38_177b_5run.png" alt="Chart 1" width="100%" /></a>
 
 RAM peaks are 1-second samples. Physical NVMe write delta was not measured. The series predates four-handle pooling.
 
@@ -91,7 +91,7 @@ RAM peaks are 1-second samples. Physical NVMe write delta was not measured. The 
 
 [MEASURED] Observed 177B NVMe bandwidth stayed at 1,099.82–1,120.63 MB/s. A Defender exclusion alone did not raise that ceiling. A later probe measured 1,258 MB/s on one handle and 2,630 MB/s with four-handle pooling, +109%. IoRing remains opt-in. This is raw throughput, not tokens per second.
 
-![Chart 2](charts/chart2_nvme_4handle.png)
+<a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/charts/chart2_nvme_4handle.png"><img src="charts/chart2_nvme_4handle.png" alt="Chart 2" width="100%" /></a>
 
 ### 6.3 Live multi-bus telemetry
 
@@ -111,7 +111,7 @@ RAM peaks are 1-second samples. Physical NVMe write delta was not measured. The 
 
 The telemetry table does not record an Active-memory counter. Chart 3 therefore plots only the recorded standby and modified counters. 75 MiB is 0.073 GiB; 102 MiB is 0.100 GiB.
 
-![Chart 3](charts/chart3_latency_ram.png)
+<a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/charts/chart3_latency_ram.png"><img src="charts/chart3_latency_ram.png" alt="Chart 3" width="100%" /></a>
 
 C: and D: share one NVMe controller. During the same class of load, one download path fell from 130 MB/s to 13.9 MB/s, and one USB copy path fell from 32.3 MB/s to 17.8 MB/s after SLC saturation. A static ETA cannot track that change.
 
@@ -150,7 +150,7 @@ Loopback ports recorded in local public files: 1235 inference, 8767 Unified-Memo
 
 ## 9. Predictions, Future Directions, and Actionable Roadmap
 
-![Chart 4](charts/chart4_amdahl_envelope.png)
+<a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/charts/chart4_amdahl_envelope.png"><img src="charts/chart4_amdahl_envelope.png" alt="Chart 4" width="100%" /></a>
 
 | Target | Value | Tag |
 | --- | --- | --- |

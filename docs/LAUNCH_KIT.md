@@ -1,4 +1,6 @@
-# SlabLLM v1.0.0 — Ready-to-Publish Launch & Announcement Kit
+# SlabLLM v1.0.0 — Ready-to-Publish Launch & Announcement Kit (historical — v1.0.0 `slab-core` era)
+
+> Historical archive: these templates describe the archived `slab-core` v1.0.0 release. Current release: `v5.1.0` (see the repository README).
 
 > **Honesty Rule:** Every single number below is directly measured on real hardware (`Dell Latitude 5420 · i7-1185G7 · 32 GB DDR4 · 0 GPU · Kingston SNV3S1000G NVMe`) and backed by `benchmarks/phase3_4models_5reps.json` (1 warmup + 5 measured repetitions, median ± IQR).
 
@@ -39,7 +41,7 @@ Would love technical critique from systems & local-LLM folks!
 ## 2. Reddit — `r/LocalLLaMA`
 **Title:** `I built SlabLLM (MIT, 930 KB): Direct-I/O NVMe + hard 70% PC RAM cap so 30B MoE & Dense models stop pushing 32 GB 0-GPU laptops to 98% RAM (5-rep benchmarks inside)`
 
-*(Attach `assets/slabllm-benchmarks.svg` + `screenshots/01-slabllm-live-ram-and-mcp.png` and paste the measured table + honest limitations + GitHub link `https://github.com/MlkBlk-IT/SlabLLM`.)*
+*(Attach `assets/slabllm-benchmarks.svg` + `assets/proof-v510.svg` and paste the measured table + honest limitations + GitHub link `https://github.com/MlkBlk-IT/SlabLLM`.)*
 
 ---
 

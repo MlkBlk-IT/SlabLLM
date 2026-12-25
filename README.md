@@ -1,6 +1,6 @@
 [English](README.md) · [Français](README.fr.md)
 
-![SlabLLM](assets/slabllm-hero.svg)
+<a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/assets/slabllm-hero.svg"><img src="assets/slabllm-hero.svg" alt="SlabLLM" width="100%" /></a>
 
 <div align="center">
 
@@ -15,11 +15,11 @@
 ## At a Glance
 
 - Flint 40B, short prompt, 8.88 vs 4.36 tok/s stock from the v3.8 reference session. Sessions differ.
-- NemoChonk 95B, 49.72 GiB on disk in the comparison, about 3.20 tok/s sustained in the v3.9 battery. No comparable stock reference.
+- NemoChonk 95B, 49.72 GiB on disk in the comparison, about 3.20 tok/s sustained in the historical v3.9 battery. No comparable stock reference.
 - Raw-GGUF kernel path ("R"), 0 ms repack on covered types, 32,160 reported comparisons per type. `raw_computes = 0` is a counter and does not independently prove exactness.
 - Battery peak 72.9792%, rounded to 73.0%. SlabStudio peaked at 71.64% in the four-engine comparison.
 
-![Historical benchmark chart](assets/slabllm-benchmarks.svg)
+<a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/assets/slabllm-benchmarks.svg"><img src="assets/slabllm-benchmarks.svg" alt="Historical benchmark chart" width="100%" /></a>
 
 Historical chart, with its measurement protocol in the archived benchmarks section.
 
@@ -44,18 +44,18 @@ Four engines / Quatre moteurs · [![PDF EN](https://img.shields.io/badge/PDF-EN-
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg" width="100%" alt="SlabLLM v5.1.0 — Zero-OS-Cache Direct-I/O NVMe + Bounded-RAM LLM Runtime" />
+<a href="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg"><img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg" width="100%" alt="SlabLLM v5.1.0 — Zero-OS-Cache Direct-I/O NVMe + Bounded-RAM LLM Runtime" /></a>
 
 <br/>
 
-**[English](README.md) · [Français](README.fr.md) · [Upstream `llama.cpp` Patch & RFC (`v1.1.0`)](docs/RFC_LLAMA_CPP_UPSTREAM.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks JSON](benchmarks/phase3_4models_5reps.json) · [Technical Report v3.9 EN](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) · [FR](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf) · [Download Releases](https://github.com/MlkBlk-IT/SlabLLM/releases)**
+**[English](README.md) · [Français](README.fr.md) · [Upstream `llama.cpp` Patch & RFC (`v1.1.0`)](docs/RFC_LLAMA_CPP_UPSTREAM.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks JSON](benchmarks/phase3_4models_5reps.json) · [Technical Report v3.9 (historical) EN](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) · [FR](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf) · [Download Releases](https://github.com/MlkBlk-IT/SlabLLM/releases)**
 
 <p>
   <a href="https://github.com/MlkBlk-IT/SlabLLM/releases"><img src="https://img.shields.io/github/v/release/MlkBlk-IT/SlabLLM?style=for-the-badge&labelColor=0b1f4d&color=34a853" alt="Release" /></a>
   <a href="https://github.com/MlkBlk-IT/SlabLLM/actions"><img src="https://img.shields.io/github/actions/workflow/status/MlkBlk-IT/SlabLLM/ci.yml?style=for-the-badge&label=CI+Win%2FMac%2FLinux&labelColor=0b1f4d" alt="CI" /></a>
-  <img src="https://img.shields.io/badge/Binary-930_KB_%C2%B7_0_Deps-4285f4?style=for-the-badge&labelColor=0b1f4d" alt="930 KB Zero Dependencies" />
-  <img src="https://img.shields.io/badge/License-MIT-fbbc04?style=for-the-badge&labelColor=0b1f4d" alt="MIT License" />
-  <img src="https://img.shields.io/badge/CPU_Only_%C2%B7_0_GPU-ea4335?style=for-the-badge&labelColor=0b1f4d" alt="0 GPU" />
+  <a href="https://img.shields.io/badge/Binary-930_KB_%C2%B7_0_Deps-4285f4?style=for-the-badge&labelColor=0b1f4d"><img src="https://img.shields.io/badge/Binary-930_KB_%C2%B7_0_Deps-4285f4?style=for-the-badge&labelColor=0b1f4d" alt="930 KB Zero Dependencies" /></a>
+  <a href="https://img.shields.io/badge/License-MIT-fbbc04?style=for-the-badge&labelColor=0b1f4d"><img src="https://img.shields.io/badge/License-MIT-fbbc04?style=for-the-badge&labelColor=0b1f4d" alt="MIT License" /></a>
+  <a href="https://img.shields.io/badge/CPU_Only_%C2%B7_0_GPU-ea4335?style=for-the-badge&labelColor=0b1f4d"><img src="https://img.shields.io/badge/CPU_Only_%C2%B7_0_GPU-ea4335?style=for-the-badge&labelColor=0b1f4d" alt="0 GPU" /></a>
 </p>
 
 </div>
@@ -115,7 +115,7 @@ Two flat release bundles in `release/v5.1.0/dist/`:
 - Key DLLs (AVX-512 build): `ggml-base.dll` `37F6ED1E49831D59F0DD2D18BF96B51E8F91DF1CE70932300C3C2D43FFFEB8B3`, `llama-common.dll` `7001DE7FFDC828B957F22340CAB6EDD6900694782B4AEFA847769A4905E2DFFE`, `llama-server-impl.dll` `D230663307E37FE0E1A5BB404B64475C1F00BC28FB159C9859A5D5988E4409E5`. Full list: `release/v5.1.0/SHA256SUMS.txt`.
 - Smoke test: `--version` → `SlabLLM Engine v5.1.0`, `/health` HTTP 200, `/slab/stats` `engine_version: "5.1.0"`, 0 process left. 🚫 CUDA not built here (`nvcc` absent locally).
 
-Same-host A/B vs v5.0.1 (`-c 8192`, Gemma-4-26B-A4B Q4_K_M, `temp=0`, `seed=42`, `n_predict=160`, `--max-sys-ram-pct 75`, n=1 per side): prefill `15.669 → 20.456 t/s` (+30.6 %), decode `3.239 → 3.580 t/s` (+10.5 %), hit rate `70.61 → 75.90 %` (+5.29 pts), NVMe read traffic `−21.6 %`, `/slab/stats` worst latency `967.68 → 104.27 ms`, RAM peak `69.55 → 71.33 %`, identical 160-token output (`content_sha 37c6d495b2cbb010`). Full table and caveats: [`BENCHMARK_V5_1_AB.md`](BENCHMARK_V5_1_AB.md).
+Same-host A/B vs v5.0.1 baseline (`-c 8192`, Gemma-4-26B-A4B Q4_K_M, `temp=0`, `seed=42`, `n_predict=160`, `--max-sys-ram-pct 75`, n=1 per side): prefill `15.669 → 20.456 t/s` (+30.6 %), decode `3.239 → 3.580 t/s` (+10.5 %), hit rate `70.61 → 75.90 %` (+5.29 pts), NVMe read traffic `−21.6 %`, `/slab/stats` worst latency `967.68 → 104.27 ms`, RAM peak `69.55 → 71.33 %`, identical 160-token output (`content_sha 37c6d495b2cbb010`). Full table and caveats: [`BENCHMARK_V5_1_AB.md`](BENCHMARK_V5_1_AB.md).
 
 ---
 
@@ -148,7 +148,7 @@ Technical report: [`SlabLLM_Technical_Report_v3.9_EN.pdf`](docs/reports/SlabLLM_
 - **Cold start on short prompts**: Qwen4 short prefill `8.89 tok/s` against `14.06 tok/s` stock; LFM2.5 short TTFT `1.56 s` against `0.96 s` stock.
 - **NemoChonk 95B**: no stock reference, because the model is larger than RAM. Checks are internal only (v3.8, repack path).
 - **Measurement noise**: the dense control model varied by `-3.4 %` to `+3.8 %` between two identical runs. Smaller gaps are not significant.
-- **Roadmap**: `v3.9-b` (Qwen4 decode misses and prefill, selective repack for hot Q4_K experts, raw kernels for IQ2/IQ3) → `v4.0` hybrid on the Asus laptop (16 GB RAM / 4 GB VRAM, not measured) → `v1.0` production after multi-disk qualification.
+- **Historical roadmap (v3.9 era)**: `v3.9-b` (Qwen4 decode misses and prefill, selective repack for hot Q4_K experts, raw kernels for IQ2/IQ3) → `v4.0` hybrid on the Asus laptop (16 GB RAM / 4 GB VRAM, not measured) → `v1.0` production after multi-disk qualification.
 
 ---
 
@@ -158,7 +158,7 @@ Technical report: [`SlabLLM_Technical_Report_v3.9_EN.pdf`](docs/reports/SlabLLM_
 > **Thermal & Leak Proof:** Kingston NVMe SMART cooled **`64 °C → 68 °C → 53 °C` (`Wear 0%`)** across 54 consecutive inference runs; total PC RAM returned cleanly to **`25.5%`** on exit.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-benchmarks.svg" width="100%" alt="SlabLLM Measured 4-Model Benchmark Chart" />
+  <a href="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-benchmarks.svg"><img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-benchmarks.svg" width="100%" alt="SlabLLM Measured 4-Model Benchmark Chart" /></a>
 </p>
 
 | Model (Size on NVMe) | Mode / RAM Policy | Cold Load (ms) | Prefill (tok/s) | Decode (tok/s) | NVMe I/O (MB/tok) | Total PC RAM (Engine) | Cache / Verification |
@@ -178,14 +178,15 @@ Technical report: [`SlabLLM_Technical_Report_v3.9_EN.pdf`](docs/reports/SlabLLM_
 
 ---
 
-## Real Proof Screenshots & Live MCP Tool Calling
+## Proof Card (`v5.1.0`)
 
 <p align="center">
-  <img src="screenshots/01-slabllm-live-ram-and-mcp.png" width="49%" alt="SlabLLM running 17.28 GB Qwen3-30B with bounded PC RAM and live MCP Tool Calling" />
-  <img src="screenshots/02-avx512-studio-slabllm-engine.png" width="49%" alt="SlabLLM integrated natively inside SlabStudio Multi-Engine Manager" />
+  <a href="assets/proof-v510.svg"><img src="assets/proof-v510.svg" width="100%" alt="SlabLLM v5.1.0 — same-host A/B vs Baseline v5.0.1: PP +30.6%, TG +10.5%, hit rate 75.90%, RAM peak 71.33%, bit-exact" /></a>
+</p>
+
+<p align="center">
 </p>
 <p align="center">
-  <img src="screenshots/03-avx512-studio-models.png" width="82%" alt="SlabStudio Local GGUF Models Library showing the 4 benchmarked MoE & Dense models with RAM admission estimates" />
 </p>
 
 - **Verified End-to-End OpenAI + Live MCP Tool Call ([`benchmarks/mcp_tool_call_proof.json`](benchmarks/mcp_tool_call_proof.json)):** `slab-core serve` running `Qwen3-Coder-30B-A3B` (`17.28 GB`) at `--max-sys-ram-pct 70` emitted structured OpenAI `tool_calls` (`unified_memory_health({})`, **`650.8 ms` load**, **`6.31 tok/s` prefill**, **`67.8%` PC RAM**), queried the live local **Unified-Memory MCP (`:8767`, HTTP 200: `101/101` Qdrant-synced memories, `1.21 ms` p50)**, and synthesized the final health report on Turn 2 (**`95.6%` decode cache hit**, **`49.77 MB/tok` NVMe**, **`66.9%` PC RAM**).

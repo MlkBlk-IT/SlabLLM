@@ -1,6 +1,6 @@
 [English](README.md) · [Français](README.fr.md)
 
-![SlabLLM](assets/slabllm-hero.svg)
+<a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/assets/slabllm-hero.svg"><img src="assets/slabllm-hero.svg" alt="SlabLLM" width="100%" /></a>
 
 <div align="center">
 
@@ -15,11 +15,11 @@
 ## En bref
 
 - Flint 40B, prompt court, 8,88 contre 4,36 tok/s stock dans la session de référence v3.8. Les sessions diffèrent.
-- NemoChonk 95B, 49,72 GiB sur disque dans le comparatif, environ 3,20 tok/s en soutenu dans la batterie v3.9. Aucune référence stock comparable.
+- NemoChonk 95B, 49,72 GiB sur disque dans le comparatif, environ 3,20 tok/s en soutenu dans la batterie historique v3.9. Aucune référence stock comparable.
 - Finition R, repack 0 ms sur les types couverts, 32 160 comparaisons par type rapportées. `raw_computes = 0` est un compteur, sans preuve autonome d’exactitude.
 - Pic de la batterie 72,9792 %, soit 73,0 % arrondi. Le comparatif quatre moteurs atteint 71,64 % pour SlabStudio.
 
-![Historical benchmark chart](assets/slabllm-benchmarks.svg)
+<a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/assets/slabllm-benchmarks.svg"><img src="assets/slabllm-benchmarks.svg" alt="Historical benchmark chart" width="100%" /></a>
 
 Graphique historique, protocole de la campagne indiqué dans la section des mesures archivées.
 
@@ -44,11 +44,11 @@ Four engines / Quatre moteurs · [![PDF EN](https://img.shields.io/badge/PDF-EN-
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg" width="100%" alt="SlabLLM v5.1.0 — Moteur LLM CPU Direct-I/O NVMe à RAM Bornée" />
+<a href="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg"><img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg" width="100%" alt="SlabLLM v5.1.0 — Moteur LLM CPU Direct-I/O NVMe à RAM Bornée" /></a>
 
 <br/>
 
-**[English](README.md) · [Français](README.fr.md) · [Patch & RFC `llama.cpp` (`v1.1.0`)](docs/RFC_LLAMA_CPP_UPSTREAM.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks JSON](benchmarks/phase3_4models_5reps.json) · [Rapport technique v3.9 FR](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf) · [EN](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) · [Téléchargements](https://github.com/MlkBlk-IT/SlabLLM/releases)**
+**[English](README.md) · [Français](README.fr.md) · [Patch & RFC `llama.cpp` (`v1.1.0`)](docs/RFC_LLAMA_CPP_UPSTREAM.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks JSON](benchmarks/phase3_4models_5reps.json) · [Rapport technique v3.9 (historique) FR](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf) · [EN](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) · [Téléchargements](https://github.com/MlkBlk-IT/SlabLLM/releases)**
 
 </div>
 
@@ -109,14 +109,14 @@ Rapport technique : [`SlabLLM_Technical_Report_v3.9_FR.pdf`](docs/reports/SlabLL
 - **Demarrage a froid sur prompt court** : prefill Qwen4 court `8.89 tok/s` contre `14.06 tok/s` stock ; TTFT LFM2.5 court `1.56 s` contre `0.96 s` stock.
 - **NemoChonk 95B** : pas de reference stock, le modele depasse la RAM. Controles internes seulement (v3.8, chemin repack).
 - **Bruit de mesure** : le modele dense de controle a varie de `-3.4 %` a `+3.8 %` entre deux runs identiques. Les ecarts plus petits ne sont pas significatifs.
-- **Feuille de route** : `v3.9-b` (miss decode et prefill Qwen4, repack selectif des experts Q4_K chauds, noyaux bruts IQ2/IQ3) → `v4.0` hybride sur le portable Asus (16 Go RAM / 4 Go VRAM, non mesure) → `v1.0` production apres qualification multi-disques.
+- **Feuille de route historique (ère v3.9)** : `v3.9-b` (miss decode et prefill Qwen4, repack selectif des experts Q4_K chauds, noyaux bruts IQ2/IQ3) → `v4.0` hybride sur le portable Asus (16 Go RAM / 4 Go VRAM, non mesure) → `v1.0` production apres qualification multi-disques.
 
 ---
 
 ## Résultats mesurés (1 warmup + 5 répétitions, médiane ± IQR, Dell Latitude 5420 i7-1185G7 · 32 Go · 0 GPU)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-benchmarks.svg" width="100%" alt="Graphique des benchmarks mesurés SlabLLM" />
+  <a href="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-benchmarks.svg"><img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-benchmarks.svg" width="100%" alt="Graphique des benchmarks mesurés SlabLLM" /></a>
 </p>
 
 | Modèle (`D:\AI`) | Mode / Politique RAM | Chargement | Prefill | Decode | NVMe (Mo/tok) | RAM PC totale | Détail vérifié |
@@ -135,11 +135,8 @@ Rapport technique : [`SlabLLM_Technical_Report_v3.9_FR.pdf`](docs/reports/SlabLL
 - **Preuve live OpenAI + Tool Call MCP ([`benchmarks/mcp_tool_call_proof.json`](benchmarks/mcp_tool_call_proof.json))** : sur `Qwen3-Coder-30B-A3B` (`17,28 Go`, `--max-sys-ram-pct 70`), `slab-core serve` a émis `unified_memory_health({})` (**`650,8 ms` de chargement**, **`6,31 tok/s` prefill**, **`67,8 %` RAM PC**), interrogé le vrai serveur local `Unified-Memory MCP` (`:8767`, `101/101` mémoires Qdrant, `1,21 ms` p50), puis rédigé le rapport final au tour 2 (**`95,6 %` cache hit**, **`49,77 Mo/tok` NVMe**, **`66,9 %` RAM PC**).
 
 <p align="center">
-  <img src="screenshots/01-slabllm-live-ram-and-mcp.png" width="49%" alt="Preuve live SlabLLM 17,28 Go RAM <= 70% et Tool Call MCP" />
-  <img src="screenshots/02-avx512-studio-slabllm-engine.png" width="49%" alt="Intégration native de SlabLLM dans SlabStudio" />
 </p>
 <p align="center">
-  <img src="screenshots/03-avx512-studio-models.png" width="82%" alt="Bibliothèque GGUF locale de SlabStudio avec les 4 modèles MoE et Dense mesurés" />
 </p>
 
 ---
