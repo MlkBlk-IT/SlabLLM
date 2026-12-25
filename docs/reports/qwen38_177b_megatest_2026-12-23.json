@@ -1,0 +1,100 @@
+{
+  "verdict": "WATCHDOG_ABORT",
+  "timestamp": "2026-12-23 23:49:30 -05:00",
+  "binary": "D:\\AVX512-Studio\\engines\\slab-llm-nvme\\bin\\slabllm-server.exe",
+  "binarySha256": "CE1991094417C64B9AAC0F7DA756821E52122DEEFD5B8BB2E03EC5E4A6AC22E5",
+  "model": "D:\\AI\\unsloth\\Qwen3.8-Flash-Next-GGUF\\UD-Q4_K_XL\\Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+  "modelSha256": "ACC44040F74D0E55FB89C3967056CCE5DBDA1BCC52E909C3BA6FC72B5E9C0858",
+  "cliFlags": "-c 4096 -ctk q8_0 -ctv q8_0 -t 4 --metrics --device none -ngl 0 --no-op-offload --slab-moe-mb -1 --max-sys-ram-pct 70 --lazy-mode auto --host 127.0.0.1 --port 1235",
+  "coldLoadSeconds": null,
+  "baseline": {
+    "TotalBytes": 33706872832.0,
+    "FreeBytes": 23036964864.0,
+    "UsedBytes": 10669907968.0,
+    "UsedPct": 31.654992206427416
+  },
+  "postLoadRamPct": null,
+  "postLoadWsGiB": null,
+  "peakRamPct": 95.97,
+  "peakWsGiB": 0.153,
+  "peakPrivateGiB": 0.243,
+  "postShutdownRamPct": 31.81,
+  "runs": [],
+  "ramCurve": [
+    {
+      "Timestamp": "2026-12-23T23:49:32.3931366-05:00",
+      "Phase": "launch",
+      "RamPct": "31.80",
+      "WsBytes": "0",
+      "PrivateBytes": "0",
+      "DiskWriteBps": "196360"
+    },
+    {
+      "Timestamp": "2026-12-23T23:49:33.3541101-05:00",
+      "Phase": "load",
+      "RamPct": "32.12",
+      "WsBytes": "2719744",
+      "PrivateBytes": "487424",
+      "DiskWriteBps": "0"
+    },
+    {
+      "Timestamp": "2026-12-23T23:49:34.3764111-05:00",
+      "Phase": "load",
+      "RamPct": "32.46",
+      "WsBytes": "67551232",
+      "PrivateBytes": "65187840",
+      "DiskWriteBps": "2303047"
+    },
+    {
+      "Timestamp": "2026-12-23T23:49:35.3835975-05:00",
+      "Phase": "load",
+      "RamPct": "39.27",
+      "WsBytes": "164126720",
+      "PrivateBytes": "260534272",
+      "DiskWriteBps": "0"
+    },
+    {
+      "Timestamp": "2026-12-23T23:49:36.4169059-05:00",
+      "Phase": "load",
+      "RamPct": "50.45",
+      "WsBytes": "164151296",
+      "PrivateBytes": "260558848",
+      "DiskWriteBps": "0"
+    },
+    {
+      "Timestamp": "2026-12-23T23:49:37.6019311-05:00",
+      "Phase": "load",
+      "RamPct": "75.36",
+      "WsBytes": "164175872",
+      "PrivateBytes": "260583424",
+      "DiskWriteBps": "0"
+    },
+    {
+      "Timestamp": "2026-12-23T23:49:38.4162602-05:00",
+      "Phase": "load",
+      "RamPct": "81.83",
+      "WsBytes": "164204544",
+      "PrivateBytes": "260612096",
+      "DiskWriteBps": "0"
+    },
+    {
+      "Timestamp": "2026-12-23T23:49:39.4485761-05:00",
+      "Phase": "load",
+      "RamPct": "95.97",
+      "WsBytes": "164204544",
+      "PrivateBytes": "260612096",
+      "DiskWriteBps": "0"
+    }
+  ],
+  "watchdogEvents": "WARNING 2026-12-23T23:49:38.4168081-05:00 phase=load RAM=81.83% WS=164204544 Private=260612096\r\nHARD_ABORT 2026-12-23T23:49:44.8104931-05:00 phase=load RAM=95.97% WS=164204544 Private=260612096\r\n",
+  "diagnosis": [
+    "Peak host RAM was 95.97%. Compare this with the 75% target before increasing cache allocation.",
+    "No completed request telemetry is available for ranking throughput bottlenecks."
+  ],
+  "serverProcessesAfter": 0,
+  "portOccupiedAfter": false,
+  "failure": "Watchdog aborted the server during model load.",
+  "report": "D:\\SlabLLM\\docs\\reports\\QWEN38_177B_MEGATEST_2026-12-23.md",
+  "serverLog": "D:\\SlabLLM\\docs\\reports\\qwen38_177b_server.log",
+  "diskWriteMethod": "One-second physical disk write rate integration, includes all activity on the disk."
+}

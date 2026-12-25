@@ -1,0 +1,362 @@
+{
+  "timestamp": "2026-12-22T15:42:15",
+  "host": "Dell Latitude 5420 | i7-1185G7 (4C/8T AVX-512 VNNI) | 31.39 GiB DDR4-3200 | Kingston SNV3S1000G NVMe",
+  "prompt": "En deux phrases courtes et precises, explique pourquoi le ciel est bleu.",
+  "max_tokens": 48,
+  "common_flags": "-c 2048 -t 4 -tb 4 -b 512 -ub 256 -np 1",
+  "results": [
+    {
+      "model_id": "foundation_sec_8b",
+      "model_name": "Foundation-Sec-8B",
+      "family": "Cisco / Llama",
+      "arch": "Dense (8B)",
+      "size_gb": 4.58,
+      "engine": "llama.cpp base",
+      "extra_args": [],
+      "ram_before": [
+        12.04,
+        31.39,
+        38.3
+      ],
+      "load_s": 6.91,
+      "ram_after_load": [
+        19.55,
+        31.39,
+        62.3
+      ],
+      "wall_s": 16.57,
+      "prompt_n": 339,
+      "prefill_tps": 36.62,
+      "decode_tps": 6.43,
+      "pred_n": 48,
+      "ram_peak": [
+        19.55,
+        31.39,
+        62.3
+      ],
+      "preview": "# En deux phrases courtes et précises, explique pourquoi le ciel est bleu.  Le ciel est bleu principalement à cause de la réfraction de la l"
+    },
+    {
+      "model_id": "foundation_sec_8b",
+      "model_name": "Foundation-Sec-8B",
+      "family": "Cisco / Llama",
+      "arch": "Dense (8B)",
+      "size_gb": 4.58,
+      "engine": "SlabLLM v2.2",
+      "extra_args": [
+        "--slab-moe-mb",
+        "0",
+        "--max-sys-ram-pct",
+        "85",
+        "--spec-type",
+        "ngram-map-k"
+      ],
+      "ram_before": [
+        11.72,
+        31.39,
+        37.3
+      ],
+      "load_s": 7.18,
+      "ram_after_load": [
+        19.59,
+        31.39,
+        62.4
+      ],
+      "wall_s": 23.15,
+      "prompt_n": 339,
+      "prefill_tps": 25.36,
+      "decode_tps": 4.81,
+      "pred_n": 48,
+      "ram_peak": [
+        18.53,
+        31.39,
+        59.0
+      ],
+      "preview": "# En deux phrases courtes et précises, explique pourquoi le ciel est bleu.  Le ciel est bleu principalement à cause de la réfraction de la l",
+      "slab_stats": {
+        "engine": "SlabLLM Engine v2.0",
+        "enabled": false,
+        "ram_budget_mb": 0,
+        "ram_used_mb": 0.0,
+        "total_slots": 0,
+        "used_slots": 0,
+        "registered_tensors": 0,
+        "total_virtual_mb": 0.0,
+        "cache_hits": 0,
+        "cache_misses": 0,
+        "prefetch_hits": 0,
+        "hit_rate_pct": 0.0,
+        "nvme_read_mb": 0.0,
+        "nvme_read_ms": 0.0,
+        "nvme_bw_mb_s": 0.0
+      },
+      "hit_pct": null,
+      "prefetch_hits": 0
+    },
+    {
+      "model_id": "lfm25_24b",
+      "model_name": "LFM2.5-24B-A2B",
+      "family": "Liquid AI / LFM2",
+      "arch": "Hybrid Conv+MoE (24B/A2B)",
+      "size_gb": 14.3,
+      "engine": "llama.cpp base",
+      "extra_args": [],
+      "ram_before": [
+        10.69,
+        31.39,
+        34.0
+      ],
+      "load_s": 15.32,
+      "ram_after_load": [
+        26.52,
+        31.39,
+        84.5
+      ],
+      "wall_s": 8.6,
+      "prompt_n": 26,
+      "prefill_tps": 6.01,
+      "decode_tps": 11.06,
+      "pred_n": 48,
+      "ram_peak": [
+        30.22,
+        31.39,
+        96.3
+      ],
+      "preview": ""
+    },
+    {
+      "model_id": "lfm25_24b",
+      "model_name": "LFM2.5-24B-A2B",
+      "family": "Liquid AI / LFM2",
+      "arch": "Hybrid Conv+MoE (24B/A2B)",
+      "size_gb": 14.3,
+      "engine": "SlabLLM v2.2",
+      "extra_args": [
+        "--slab-moe-mb",
+        "4096",
+        "--max-sys-ram-pct",
+        "78",
+        "--spec-type",
+        "ngram-map-k"
+      ],
+      "ram_before": [
+        10.42,
+        31.39,
+        33.2
+      ],
+      "load_s": 4.43,
+      "ram_after_load": [
+        13.09,
+        31.39,
+        41.7
+      ],
+      "wall_s": 18.4,
+      "prompt_n": 26,
+      "prefill_tps": 5.64,
+      "decode_tps": 3.41,
+      "pred_n": 48,
+      "ram_peak": [
+        15.07,
+        31.39,
+        48.0
+      ],
+      "preview": "",
+      "slab_stats": {
+        "engine": "SlabLLM Engine v2.0",
+        "enabled": true,
+        "ram_budget_mb": 4096,
+        "ram_used_mb": 4095.65625,
+        "total_slots": 1659,
+        "used_slots": 1659,
+        "registered_tensors": 114,
+        "total_virtual_mb": 13591.5,
+        "cache_hits": 10874,
+        "cache_misses": 16882,
+        "prefetch_hits": 15141,
+        "hit_rate_pct": 39.17711485804871,
+        "nvme_read_mb": 31383.2265625,
+        "nvme_read_ms": 40236.843000000066,
+        "nvme_bw_mb_s": 779.9624479112327
+      },
+      "hit_pct": 39.2,
+      "prefetch_hits": 15141
+    },
+    {
+      "model_id": "gemma4_26b",
+      "model_name": "Gemma-4-26B-A4B",
+      "family": "Google / Gemma4",
+      "arch": "MoE (26B/A4B)",
+      "size_gb": 15.36,
+      "engine": "llama.cpp base",
+      "extra_args": [],
+      "ram_before": [
+        10.34,
+        31.39,
+        32.9
+      ],
+      "load_s": 23.42,
+      "ram_after_load": [
+        29.9,
+        31.39,
+        95.3
+      ],
+      "wall_s": 18.66,
+      "prompt_n": 31,
+      "prefill_tps": 3.56,
+      "decode_tps": 4.73,
+      "pred_n": 48,
+      "ram_peak": [
+        31.04,
+        31.39,
+        98.9
+      ],
+      "preview": ""
+    },
+    {
+      "model_id": "gemma4_26b",
+      "model_name": "Gemma-4-26B-A4B",
+      "family": "Google / Gemma4",
+      "arch": "MoE (26B/A4B)",
+      "size_gb": 15.36,
+      "engine": "SlabLLM v2.2",
+      "extra_args": [
+        "--slab-moe-mb",
+        "4096",
+        "--max-sys-ram-pct",
+        "78",
+        "--spec-type",
+        "ngram-map-k"
+      ],
+      "ram_before": [
+        9.49,
+        31.39,
+        30.2
+      ],
+      "load_s": 7.14,
+      "ram_after_load": [
+        14.39,
+        31.39,
+        45.9
+      ],
+      "wall_s": 22.71,
+      "prompt_n": 31,
+      "prefill_tps": 6.55,
+      "decode_tps": 2.62,
+      "pred_n": 48,
+      "ram_peak": [
+        15.88,
+        31.39,
+        50.6
+      ],
+      "preview": "",
+      "slab_stats": {
+        "engine": "SlabLLM Engine v2.0",
+        "enabled": true,
+        "ram_budget_mb": 4096,
+        "ram_used_mb": 4093.953125,
+        "total_slots": 1916,
+        "used_slots": 1916,
+        "registered_tensors": 60,
+        "total_virtual_mb": 13249.5,
+        "cache_hits": 13970,
+        "cache_misses": 15306,
+        "prefetch_hits": 13918,
+        "hit_rate_pct": 47.71826752288564,
+        "nvme_read_mb": 26445.32421875,
+        "nvme_read_ms": 64178.22030000005,
+        "nvme_bw_mb_s": 412.06072862618754
+      },
+      "hit_pct": 47.7,
+      "prefetch_hits": 13918
+    },
+    {
+      "model_id": "qwen4_35b",
+      "model_name": "Qwen4-35B-A3B",
+      "family": "Alibaba / Qwen4exp",
+      "arch": "Giant MoE 2-shard (35B/A3B)",
+      "size_gb": 24.79,
+      "engine": "llama.cpp base",
+      "extra_args": [],
+      "ram_before": [
+        9.41,
+        31.39,
+        30.0
+      ],
+      "load_s": 11.44,
+      "ram_after_load": [
+        12.62,
+        31.39,
+        40.2
+      ],
+      "wall_s": 8.25,
+      "prompt_n": 38,
+      "prefill_tps": 15.52,
+      "decode_tps": 8.1,
+      "pred_n": 48,
+      "ram_peak": [
+        16.98,
+        31.39,
+        54.1
+      ],
+      "preview": ""
+    },
+    {
+      "model_id": "qwen4_35b",
+      "model_name": "Qwen4-35B-A3B",
+      "family": "Alibaba / Qwen4exp",
+      "arch": "Giant MoE 2-shard (35B/A3B)",
+      "size_gb": 24.79,
+      "engine": "SlabLLM v2.2",
+      "extra_args": [
+        "--slab-moe-mb",
+        "4096",
+        "--max-sys-ram-pct",
+        "78",
+        "--spec-type",
+        "ngram-map-k"
+      ],
+      "ram_before": [
+        9.27,
+        31.39,
+        29.5
+      ],
+      "load_s": 5.36,
+      "ram_after_load": [
+        12.36,
+        31.39,
+        39.4
+      ],
+      "wall_s": 16.6,
+      "prompt_n": 38,
+      "prefill_tps": 5.34,
+      "decode_tps": 4.96,
+      "pred_n": 48,
+      "ram_peak": [
+        15.61,
+        31.39,
+        49.7
+      ],
+      "preview": "",
+      "slab_stats": {
+        "engine": "SlabLLM Engine v2.0",
+        "enabled": true,
+        "ram_budget_mb": 4096,
+        "ram_used_mb": 4095.875,
+        "total_slots": 9362,
+        "used_slots": 9362,
+        "registered_tensors": 120,
+        "total_virtual_mb": 11888.0,
+        "cache_hits": 45042,
+        "cache_misses": 16539,
+        "prefetch_hits": 11963,
+        "hit_rate_pct": 73.1426901154577,
+        "nvme_read_mb": 6422.51953125,
+        "nvme_read_ms": 37848.472599999935,
+        "nvme_bw_mb_s": 169.69032275426648
+      },
+      "hit_pct": 73.1,
+      "prefetch_hits": 11963
+    }
+  ],
+  "notes": "Qwen4-35B-A3B SlabLLM v2.2 re-run without stderr pipe deadlock (initial run hit HEALTH_TIMEOUT_90S due to Windows stderr PIPE buffer filled by unused blk.40.* warnings)."
+}

@@ -1,0 +1,172 @@
+[
+  {
+    "model": "Foundation-Sec-8B",
+    "base": {
+      "arm": "base",
+      "load_s": 7.08,
+      "peak_ram_pct": 59,
+      "r1": {
+        "pp": 30.06,
+        "tg": 5.91,
+        "md5": "62b33be7"
+      },
+      "r2": {
+        "pp": 36.15,
+        "tg": 5.66,
+        "md5": "63576fe6"
+      },
+      "slab": null
+    },
+    "slab": {
+      "arm": "slab_off",
+      "load_s": 5.03,
+      "peak_ram_pct": 59,
+      "r1": {
+        "pp": 32.67,
+        "tg": 5.74,
+        "md5": "62b33be7"
+      },
+      "r2": {
+        "pp": 38.54,
+        "tg": 5.42,
+        "md5": "63576fe6"
+      },
+      "slab": null
+    }
+  },
+  {
+    "model": "gpt-oss-20b",
+    "base": {
+      "arm": "base",
+      "load_s": 15.08,
+      "peak_ram_pct": 97,
+      "r1": {
+        "pp": 24.67,
+        "tg": 11.9,
+        "md5": "4a3289a0"
+      },
+      "r2": {
+        "pp": 31.24,
+        "tg": 11.04,
+        "md5": "895d58f6"
+      },
+      "slab": null
+    },
+    "slab": {
+      "arm": "slab_on",
+      "load_s": 5.04,
+      "peak_ram_pct": 66,
+      "r1": {
+        "pp": 16.85,
+        "tg": 9.74,
+        "md5": "388af128"
+      },
+      "r2": {
+        "pp": 18.55,
+        "tg": 8.83,
+        "md5": "d02e8f17"
+      },
+      "slab": {
+        "total_slots": 2320,
+        "used_slots": 2223,
+        "total_experts": 2304,
+        "total_evictions": 0,
+        "hit_rate_pct": 96.5137614678899,
+        "nvme_read_mb": 9350.30859375,
+        "nvme_bw_mb_s": 114.40875635494587,
+        "ram_used_mb": 9769.375,
+        "ram_budget_mb": 11282
+      }
+    }
+  },
+  {
+    "model": "LFM2.5-24B-A2B",
+    "base": {
+      "arm": "base",
+      "load_s": 16.08,
+      "peak_ram_pct": 98,
+      "r1": {
+        "pp": 26.34,
+        "tg": 12.11,
+        "md5": "e4384b12"
+      },
+      "r2": {
+        "pp": 37.08,
+        "tg": 13.33,
+        "md5": "e2ad5978"
+      },
+      "slab": null
+    },
+    "slab": {
+      "arm": "slab_on",
+      "load_s": 5.54,
+      "peak_ram_pct": 65,
+      "r1": {
+        "pp": 25.04,
+        "tg": 8.02,
+        "md5": "e4384b12"
+      },
+      "r2": {
+        "pp": 32.9,
+        "tg": 7.48,
+        "md5": "e2ad5978"
+      },
+      "slab": {
+        "total_slots": 4179,
+        "used_slots": 4179,
+        "total_experts": 7296,
+        "total_evictions": 16984,
+        "hit_rate_pct": 80.297212160825,
+        "nvme_read_mb": 40436.9609375,
+        "nvme_bw_mb_s": 165.0061657898067,
+        "ram_used_mb": 10316.90625,
+        "ram_budget_mb": 10318
+      }
+    }
+  },
+  {
+    "model": "Qwen4-35B-A3B",
+    "base": {
+      "arm": "base",
+      "load_s": 12.1,
+      "peak_ram_pct": 77,
+      "r1": {
+        "pp": 32.0,
+        "tg": 7.39,
+        "md5": "62b33be7"
+      },
+      "r2": {
+        "pp": 33.98,
+        "tg": 8.18,
+        "md5": "63576fe6"
+      },
+      "slab": null
+    },
+    "slab": {
+      "arm": "slab_on",
+      "load_s": 6.52,
+      "peak_ram_pct": 67,
+      "r1": {
+        "pp": 6.35,
+        "tg": 4.19,
+        "md5": "62b33be7"
+      },
+      "r2": {
+        "pp": 7.53,
+        "tg": 4.57,
+        "md5": "63576fe6"
+      },
+      "slab": {
+        "total_slots": 20326,
+        "used_slots": 20326,
+        "total_experts": 30720,
+        "total_evictions": 278,
+        "hit_rate_pct": 91.35215453194651,
+        "nvme_read_mb": 8207.046875,
+        "nvme_bw_mb_s": 6.60337741579672,
+        "ram_used_mb": 8892.625,
+        "ram_budget_mb": 8893
+      }
+    }
+  }
+]

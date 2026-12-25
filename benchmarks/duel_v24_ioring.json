@@ -1,0 +1,142 @@
+{
+  "timestamp": "2026-12-22T16:09:25",
+  "results": [
+    {
+      "name": "gpt-oss-20b",
+      "arch": "OpenAI-OSS / gpt-oss MoE (10.9G)",
+      "engine": "llama.cpp base",
+      "ram_before": [
+        10.08,
+        31.39,
+        32.1
+      ],
+      "error": "EXIT_1"
+    },
+    {
+      "name": "gpt-oss-20b",
+      "arch": "OpenAI-OSS / gpt-oss MoE (10.9G)",
+      "engine": "SlabLLM v2.4",
+      "ram_before": [
+        10.26,
+        31.39,
+        32.7
+      ],
+      "error": "EXIT_1",
+      "ioring_log": "0.00.032.446 I cmn  common_init_: slabllm-engine: enabled NVMe Direct-I/O MoE slab cache (budget=-1 MiB, cap=75% PC RAM)"
+    },
+    {
+      "name": "MiniCPM5-15B-A2.5B",
+      "arch": "OpenBMB / minicpm5_moe (8.5G)",
+      "engine": "llama.cpp base",
+      "ram_before": [
+        10.17,
+        31.39,
+        32.4
+      ],
+      "load_s": 14.19,
+      "wall_s": 8.28,
+      "prefill_tps": 25.85,
+      "decode_tps": 6.57,
+      "ram_peak": [
+        24.5,
+        31.39,
+        78.0
+      ]
+    },
+    {
+      "name": "MiniCPM5-15B-A2.5B",
+      "arch": "OpenBMB / minicpm5_moe (8.5G)",
+      "engine": "SlabLLM v2.4",
+      "ram_before": [
+        9.88,
+        31.39,
+        31.5
+      ],
+      "load_s": 4.77,
+      "wall_s": 11.21,
+      "prefill_tps": 4.79,
+      "decode_tps": 9.14,
+      "ram_peak": [
+        17.15,
+        31.39,
+        54.6
+      ],
+      "slab_stats": {
+        "engine": "SlabLLM Engine v2.4",
+        "enabled": true,
+        "ram_budget_mb": 10893,
+        "ram_used_mb": 7913.5625,
+        "total_slots": 9556,
+        "used_slots": 9556,
+        "registered_tensors": 81,
+        "total_virtual_mb": 7826.25,
+        "cache_hits": 62828,
+        "cache_misses": 9787,
+        "prefetch_hits": 4638,
+        "hit_rate_pct": 86.52206844315913,
+        "nvme_read_mb": 6436.01171875,
+        "nvme_read_ms": 38295.956299999794,
+        "nvme_bw_mb_s": 168.05982512440966
+      },
+      "hit_pct": 86.5,
+      "ioring_log": "slabllm-engine: v2.4 initialized NVMe Direct-I/O MoE Slab Arena: 7913.6 MiB (9556 slots x 848.0 KiB) for 7826.2 MiB virtual MoE experts (cap=75% PC RAM) | IoRing=ON | VirtualLock=0 MiB"
+    },
+    {
+      "name": "Qwen4-35B-A3B",
+      "arch": "Alibaba / qwen4exp 2-shard (24.8G)",
+      "engine": "llama.cpp base",
+      "ram_before": [
+        9.8,
+        31.39,
+        31.2
+      ],
+      "load_s": 12.02,
+      "wall_s": 9.14,
+      "prefill_tps": 15.06,
+      "decode_tps": 7.11,
+      "ram_peak": [
+        17.67,
+        31.39,
+        56.3
+      ]
+    },
+    {
+      "name": "Qwen4-35B-A3B",
+      "arch": "Alibaba / qwen4exp 2-shard (24.8G)",
+      "engine": "SlabLLM v2.4",
+      "ram_before": [
+        9.83,
+        31.39,
+        31.3
+      ],
+      "load_s": 5.64,
+      "wall_s": 17.54,
+      "prefill_tps": 5.31,
+      "decode_tps": 4.53,
+      "ram_peak": [
+        18.2,
+        31.39,
+        58.0
+      ],
+      "slab_stats": {
+        "engine": "SlabLLM Engine v2.4",
+        "enabled": true,
+        "ram_budget_mb": 9679,
+        "ram_used_mb": 9678.8125,
+        "total_slots": 22123,
+        "used_slots": 13849,
+        "registered_tensors": 120,
+        "total_virtual_mb": 11888.0,
+        "cache_hits": 49446,
+        "cache_misses": 12135,
+        "prefetch_hits": 9959,
+        "hit_rate_pct": 80.29424660203634,
+        "nvme_read_mb": 5524.48046875,
+        "nvme_read_ms": 68740.87699999986,
+        "nvme_bw_mb_s": 80.36674406627095
+      },
+      "hit_pct": 80.3,
+      "ioring_log": "slabllm-engine: v2.4 initialized NVMe Direct-I/O MoE Slab Arena: 9678.8 MiB (22123 slots x 448.0 KiB) for 11888.0 MiB virtual MoE experts (cap=75% PC RAM) | IoRing=ON | VirtualLock=0 MiB"
+    }
+  ]
+}

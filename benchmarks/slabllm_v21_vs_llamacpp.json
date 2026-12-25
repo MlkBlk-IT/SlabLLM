@@ -1,0 +1,108 @@
+[
+  {
+    "label": "Qwen3.5-9B | llama.cpp base (RAM)",
+    "model": "Qwen3.5-9B-Q4_K_M.gguf",
+    "extra_args": [],
+    "ram_before": [
+      13.58,
+      31.39,
+      43.3
+    ],
+    "load_s": 7.99,
+    "ram_after_load": [
+      21.08,
+      31.39,
+      67.1
+    ],
+    "wall_s": 11.73,
+    "prefill_tps": 19.88,
+    "decode_tps": 4.45,
+    "pred_n": 48,
+    "ram_peak": [
+      21.11,
+      31.39,
+      67.2
+    ],
+    "preview": ""
+  },
+  {
+    "label": "Qwen3.5-9B | SlabLLM v2.1 (RAM+guard)",
+    "model": "Qwen3.5-9B-Q4_K_M.gguf",
+    "extra_args": [
+      "--slab-moe-mb",
+      "0",
+      "--max-sys-ram-pct",
+      "85"
+    ],
+    "ram_before": [
+      13.58,
+      31.39,
+      43.2
+    ],
+    "load_s": 6.87,
+    "ram_after_load": [
+      21.51,
+      31.39,
+      68.5
+    ],
+    "wall_s": 11.49,
+    "prefill_tps": 11.97,
+    "decode_tps": 4.93,
+    "pred_n": 48,
+    "ram_peak": [
+      21.55,
+      31.39,
+      68.6
+    ],
+    "preview": "",
+    "slab_stats": {
+      "engine": "SlabLLM Engine v2.0",
+      "enabled": false,
+      "ram_budget_mb": 0,
+      "ram_used_mb": 0.0,
+      "total_slots": 0,
+      "used_slots": 0,
+      "registered_tensors": 0,
+      "total_virtual_mb": 0.0,
+      "cache_hits": 0,
+      "cache_misses": 0,
+      "prefetch_hits": 0,
+      "hit_rate_pct": 0.0,
+      "nvme_read_mb": 0.0,
+      "nvme_read_ms": 0.0,
+      "nvme_bw_mb_s": 0.0
+    }
+  },
+  {
+    "label": "Qwen3-Coder-30B | SlabLLM v2.1 (slab=4GB)",
+    "model": "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
+    "extra_args": [
+      "--slab-moe-mb",
+      "4096",
+      "--max-sys-ram-pct",
+      "75"
+    ],
+    "ram_before": [
+      13.89,
+      31.39,
+      44.3
+    ],
+    "error": "EXIT_3221225477: 31.4 GiB (47.7%, cap 75%)\r\n0.01.644.754 I cmn          init: llama threadpool init, n_threads = 4\r\nslabllm-engine: initialized NVMe Direct-I/O MoE Slab Arena: 4095.2 MiB (4809 slots x 872.0 KiB) for 16740.0 MiB virtual MoE experts (cap=75% PC RAM)\r\nslabllm-engine: initialized NVMe Direct-I/O MoE Slab Arena: 4095.0 MiB (3307 slots x 1268.0 KiB) for 16740.0 MiB virtual MoE experts (cap=75% PC RAM)\r\n"
+  },
+  {
+    "label": "Qwen4-35B-A3B (2 shards) | SlabLLM v2.1 (slab=4GB)",
+    "model": "Qwen4-35B-A3B-UD-IQ2_M-00001-of-00002.gguf",
+    "extra_args": [
+      "--slab-moe-mb",
+      "4096",
+      "--max-sys-ram-pct",
+      "75"
+    ],
+    "ram_before": [
+      13.94,
+      31.39,
+      44.4
+    ],
+    "error": "HEALTH_TIMEOUT_90S"
+  }
+]

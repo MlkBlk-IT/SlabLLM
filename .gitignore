@@ -8,7 +8,12 @@ crates/*/bin/*.pdb
 *.dylib
 *.so
 *.bak*
+*.bak.*
 backup/
+
+# Release bundles & logs (never commit packaged outputs or run logs)
+release/
+logs/
 
 # Models & user data (never commit weights or private DBs)
 *.gguf
@@ -17,7 +22,18 @@ backup/
 *.db
 *.sqlite*
 
+# SlabLLM runtime warm cache & temps
+*.slabwarm
+*.tmp
+
+# Python caches
+__pycache__/
+*.pyc
+
 # Logs & OS junk
 *.log
 .DS_Store
 Thumbs.db
+
+# Local worktrees / build trees (never committed)
+build-v5.1*/

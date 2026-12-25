@@ -81,6 +81,44 @@ Try loading a **17–19 GB GGUF** model (`Qwen3-Coder-30B-A3B`, `Nanbeige-33B`, 
 
 ---
 
+## SlabLLM v5.0.1 (2026-12-24, measured)
+
+Version split: the `slabllm-server.exe` `--version` banner still prints `SlabLLM Engine v4.2`; the live `GET /slab/stats` endpoint reports the true `engine_version: "5.0.1"`. **Read `/slab/stats`, not the banner.**
+
+Two flat release bundles (each `.exe` sits in the same folder as its own DLLs — no `0xC0000135`, Vulkan loads):
+- `SlabLLM-v5.0.1-win-x64-avx512-vulkan.zip` — `slabllm-server.exe` SHA-256 `61FFE529AC7CB44D8F13340E403F38A363FA782D50DC69516E5C281C75B5EB92` + 21 DLLs + LICENSE + `SHA256SUMS.txt`.
+- `SlabLLM-v5.0.1-win-x64-avx2-vulkan.zip` — `slabllm-server.exe` SHA-256 `999FF680A6E50BD92D69E2DA28FB72F7900B5AD02A1DE6C8CC44239E6EFB4547` + 8 DLLs + LICENSE + `SHA256SUMS.txt`.
+
+Both bundles verified by real unzip + `slabllm-server.exe --list-devices` → `exit 0`, `Vulkan0` present. 🚫 CUDA is not built here (`nvcc` absent locally).
+
+| Version | Model | Run | Load | Prefill (PP) | Decode (TG) | Peak RAM | Output check |
+|---|---|---|---:|---:|---:|---:|---|
+| `v4.2` | DeepSeek-763B (ref) | historical | — | — | `0.685 t/s` (broken case, user-cited) | — | — |
+| `v5.0` | OLMoE-1B-7B / Granite | QA battery | — | — | QA battery (incomplete/incoherent) | — | **QA FAIL** |
+| `v5.0.1` | Qwen4-35B-A3B `UD-IQ2_M` (Dell, CPU) | cold | — | `6.976 t/s` | `4.576 t/s` | `63.28 %` | 132 tok, `finish=stop` |
+| `v5.0.1` | Qwen3.8-177B | clean 128-tok | `16.03 s` | `1.529 t/s` | `1.189 t/s` | `74.97 %` (WMI), `75.2 %` x3 (sampler) | **FAIL** vs `<=74.5 %` target |
+| `v5.0.1` | Qwen4-35B-A3B `UD-IQ2_M` (**Asus A/B/C**, RTX 3050 Ti) | A stock mmap CPU | `72.8 s` | `3.61 t/s` | `5.15 t/s` (213 tok) | `99.0 %` | coherent (213 tok) |
+| `v5.0.1` | Qwen4-35B-A3B `UD-IQ2_M` (**Asus**, SlabLLM CPU) | B `--slab-moe-mb -1` | **`6.05 s` (12.0×)** | **`7.99 t/s` (2.21×)** | **`9.80 t/s` (1.90×)** | `24.4 %` post-load, `<=73.8 %` capped | identical (213 tok), hit `91.09 %` |
+| `v5.0.1` | Qwen4-35B-A3B `UD-IQ2_M` (**Asus**, Vulkan) | C `-ngl 99` | `12.1 s` | `1.72 t/s` | `10.97 t/s` (2.13×) | `31.2 %`, VRAM `2361 MiB` | coherent (256 tok), hit `90.65 %` |
+
+Asus A/B/C: i7-11800H 8C/16T, 15.73 GiB RAM, RTX 3050 Ti 4 GiB, model 24.79 GiB (= 1.58× physical RAM), `seed=42`, `temp=0`, `c=2048`. Caveats (state them): (1) Vulkan cold prefill slower than CPU (`1.72` vs `7.99 t/s`) before decode climbs to `10.97–15.75 t/s`; (2) Run C was warmed by `.slabwarm` (64 entries saved by Run B) while A/B were fully cold; (3) `n = 1` run per profile, OS RAM read from engine logs (WMI poller returned `n/a`); (4) thermal asymmetry (A after `72.8 s` at `99 %` RAM) → the `12×` is best-case-for-B / worst-case-for-A. Full text: `release/v5.0.1/asus_bench_20261224/`.
+
+---
+
+## SlabLLM v5.1.0 (2026-12-25, released, measured)
+
+5 engine fixes in `engine-src/ggml/src/ggml-slab.cpp` (adaptive I/O tier on effective throughput, token-indexed `gate_mass` decay + prefill pollution filter, Markov-table lookahead with confidence circuit-breaker and non-blocking drain, RAM-cap hysteresis, mutex released around `WaitForMultipleObjects`). Version strings aligned: `--version` now prints `SlabLLM Engine v5.1.0` and `GET /slab/stats` reports `engine_version: "5.1.0"` (no more `v4.2`).
+
+Two flat release bundles in `release/v5.1.0/dist/`:
+- `SlabLLM-v5.1.0-win-x64-avx512-vulkan.zip` — `slabllm-server.exe` SHA-256 `9CA1A8DEE1D8195472C5BB7CB43CB3C1CBD7D4FE3539BA2ADAC38FB40665930C` + 22 DLLs + LICENSE + `SHA256SUMS.txt` (ZIP SHA-256 `BE8C64FA20E3231F2040976C9A4B533E4496AD58569CFA8616C8C5BFEDFE8B07`).
+- `SlabLLM-v5.1.0-win-x64-avx2-vulkan.zip` — `slabllm-server.exe` SHA-256 `AB7218AD3AB2650563B93CA3635C18E068FE8C612C4E9AFDF74D97D297502D9D` + 8 DLLs + LICENSE + `SHA256SUMS.txt` (ZIP SHA-256 `5EE317549D6AA09E8A5C86914ECB4B8032AC8C643B91877BAA3B11DB1671FBD9`).
+- Key DLLs (AVX-512 build): `ggml-base.dll` `37F6ED1E49831D59F0DD2D18BF96B51E8F91DF1CE70932300C3C2D43FFFEB8B3`, `llama-common.dll` `7001DE7FFDC828B957F22340CAB6EDD6900694782B4AEFA847769A4905E2DFFE`, `llama-server-impl.dll` `D230663307E37FE0E1A5BB404B64475C1F00BC28FB159C9859A5D5988E4409E5`. Full list: `release/v5.1.0/SHA256SUMS.txt`.
+- Smoke test: `--version` → `SlabLLM Engine v5.1.0`, `/health` HTTP 200, `/slab/stats` `engine_version: "5.1.0"`, 0 process left. 🚫 CUDA not built here (`nvcc` absent locally).
+
+Same-host A/B vs v5.0.1 (`-c 8192`, Gemma-4-26B-A4B Q4_K_M, `temp=0`, `seed=42`, `n_predict=160`, `--max-sys-ram-pct 75`, n=1 per side): prefill `15.669 → 20.456 t/s` (+30.6 %), decode `3.239 → 3.580 t/s` (+10.5 %), hit rate `70.61 → 75.90 %` (+5.29 pts), NVMe read traffic `−21.6 %`, `/slab/stats` worst latency `967.68 → 104.27 ms`, RAM peak `69.55 → 71.33 %`, identical 160-token output (`content_sha 37c6d495b2cbb010`). Full table and caveats: [`BENCHMARK_V5_1_AB.md`](BENCHMARK_V5_1_AB.md).
+
+---
+
 ## SlabLLM v3.9 (2026-12-23, measured)
 
 Engine state: branch `slabllm-v39`, built with Clang/LLVM 23.1.7, 14 `ggml-cpu-*.dll`, 0 `libomp140` imports, server SHA-256 `CE1991094417C64B9AAC0F7DA756821E52122DEEFD5B8BB2E03EC5E4A6AC22E5`.
@@ -116,7 +154,7 @@ Technical report: [`SlabLLM_Technical_Report_v3.9_EN.pdf`](docs/reports/SlabLLM_
 
 ## Verified Measured Benchmarks (0 GPU · 1 Warmup + 5 Repetitions)
 
-> **Test Rig (100% Real Hardware):** Dell Latitude 5420 · Intel Core `i7-1185G7` (4C/8T, AVX-512F + AVX-512 VNNI) · 32 GB DDR4-3200 (`31.39 GB` usable, **0 dedicated GPU**) · Kingston `SNV3S1000G` PCIe Gen3 NVMe · Windows 11 · `threads=4`, `max_ctx=512`, `temp=0`.  
+> **Test Rig (100% Real Hardware):** Dell Latitude 5420 · Intel Core `i7-1185G7` (4C/8T, AVX-512F + AVX-512 VNNI) · 32 GB DDR4-2667 (configured; mixed 2667+3200 DIMMs) (`31.39 GB` usable, **0 dedicated GPU**) · Kingston `SNV3S1000G` PCIe Gen3 NVMe · Windows 11 · `threads=4`, `max_ctx=512`, `temp=0`.  
 > **Thermal & Leak Proof:** Kingston NVMe SMART cooled **`64 °C → 68 °C → 53 °C` (`Wear 0%`)** across 54 consecutive inference runs; total PC RAM returned cleanly to **`25.5%`** on exit.
 
 <p align="center">
