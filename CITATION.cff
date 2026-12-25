@@ -5,7 +5,11 @@ title: "SlabLLM"
 version: "5.1.0"
 date-released: "2026-12-25"
 abstract: >-
-  Bounded-RAM CPU MoE inference engine with native NVMe Direct-I/O ggml-slab expert cache inside llama.cpp/ggml.
+  Bounded-RAM CPU MoE inference engine with native NVMe Direct-I/O ggml-slab expert cache
+  inside llama.cpp/ggml. Christmas Mega Release 2026 benchmark suite: 24 distinct models /
+  26 verified entries from 3.65 GiB to 311.80 GiB on a Dell Latitude 5420 (31.39 GiB RAM,
+  0 GPU), shipped with a 1-click all-in-one Windows portable ZIP
+  (SHA-256 7DA006EA276D1FD7A66376F000B75FDA39B5E6058B042536DB29A1B010074649, VirusTotal 2/64).
 authors:
   - family-names: Belkacemi
     given-names: Malik
@@ -25,3 +29,6 @@ keywords:
   - quantization
   - edge-ai
   - open-source
+  - nvme
+  - moe
+  - cpu-only

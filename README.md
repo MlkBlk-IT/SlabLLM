@@ -25,6 +25,33 @@
 
 Historical chart, with its measurement protocol in the archived benchmarks section.
 
+## Christmas Mega Release 2026 — 24-Model Benchmark Suite + All-in-One Portable
+
+**24 distinct models / 26 verified entries** (3.65 GiB to 311.80 GiB), measured CPU-only on a
+**Dell Latitude 5420** (i7-1185G7, **31.39 GiB RAM**, **0 GPU**, $0 GPU budget):
+
+| Model | On-disk size | Measured | Note |
+|---|---|---|---|
+| DeepSeek-763B (partial) | 311.80 GiB | 0.578 t/s | RAM cap 82 %, slab paging from NVMe |
+| MiniMax-M3.1 428B | 180.63 GiB | 3.096 TiB NVMe streamed | 0 crash |
+| Qwen3.8-177B | 103.69 GiB | 1.31–1.42 t/s | survives a 32 GB box |
+| NemoChonk-95B | 49.72 GiB | 3.20–3.33 t/s | LM Studio OOM · Jan crash · Unsloth 98.23 % RAM |
+| Flint-40B | — | 8.88 t/s | short prompt, stock 4.36 t/s |
+
+**1-click all-in-one (Windows portable, 111.94 MiB, 1,283 files):**
+[SlabStack-Christmas-2026-Windows-Portable.zip](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SlabStack-Christmas-2026-Windows-Portable.zip) · start with `SlabStack-QuickSetup.exe` (English, writes `config/mcp_config.json`).
+SHA-256 `7DA006EA276D1FD7A66376F000B75FDA39B5E6058B042536DB29A1B010074649` · hashes: [SHA256SUMS_CHRISTMAS_2026.txt](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SHA256SUMS_CHRISTMAS_2026.txt).
+
+**Research PDFs (release assets):** [Monograph EN (43 p.)](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SlabLLM_Complete_Monograph_2026_EN.pdf) ·
+[Monographie FR (41 p.)](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SlabLLM_Monographie_Complete_2026_FR.pdf) ·
+[Executive Brief (11 p.)](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SlabLLM_Executive_Brief_2026_Simple.pdf).
+
+**Security:** Windows Defender **0 threats found**; VirusTotal [**2/64**](https://www.virustotal.com/gui/file/7da006ea276d1fd7a66376f000b75fda39b5e6058b042536db29a1b010074649) (62/64 clean, 0 major AV detection) —
+report: [SECURITY_SCAN_REPORT.md](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SECURITY_SCAN_REPORT.md) · [SECURITY.md](SECURITY.md).
+VirusTotal Code Insights: *"Code analysis reveals no malicious logic, credential exfiltration, backdoor payloads, or unauthorized remote execution. Security features such as DPAPI secret storage, DLP prompt sanitization, SSRF validation for webhooks, and local process management are implemented as intended."*
+
+Release: [v5.1.0-christmas](https://github.com/MlkBlk-IT/SlabLLM/releases/tag/v5.1.0-christmas)
+
 ## Verify / Reproduce / Peer Review
 
 Technical report / Rapport technique · [![PDF EN](https://img.shields.io/badge/PDF-EN-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) / [![PDF FR](https://img.shields.io/badge/PDF-FR-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf)
