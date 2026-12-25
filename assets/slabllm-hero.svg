@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 360" width="1400" height="360" role="img" aria-labelledby="t d">
-  <title id="t">SlabLLM Engine v3.9 — Native ggml-slab NVMe Direct-I/O + Bounded-RAM Core</title>
-  <desc id="d">Run 30B+ MoE LLMs inside llama.cpp at 55.3% PC RAM vs 98.3% mmap, 5.23s cold load (5.8x), 10.51 tok/s warm, native AVX-512 VNNI, 1h NVMe KV-Cache TTL, MIT.</desc>
+  <title id="t">SlabLLM Engine v5.1.0 — Native ggml-slab NVMe Direct-I/O + Bounded-RAM Core</title>
+  <desc id="d">SlabLLM v5.1.0 same-host A/B: prefill 20.46 t/s (+30.6%), decode 3.58 t/s (+10.5%), expert hit rate 75.90%, RAM peak 71.33% under the 75% guard, bit-exact output, native AVX-512 VNNI, 1h NVMe KV-Cache TTL, MIT.</desc>
   <defs>
     <style>
       .flow1 { stroke-dasharray: 42 360; animation: flA 3.8s linear infinite; }
@@ -75,24 +75,24 @@
   <g font-family="Inter,'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,Arial,sans-serif">
     <rect x="88" y="48" width="490" height="34" rx="17" fill="rgba(52,168,83,0.14)" stroke="rgba(52,168,83,0.52)" stroke-width="1.2"/>
     <circle class="pulse" cx="112" cy="65" r="4.8" fill="#34a853"/>
-    <text x="128" y="70" font-size="13" font-weight="700" letter-spacing="1.6" fill="#a8e6b7">SLABLLM ENGINE v3.9 · NATIVE ggml-slab CORE · MIT</text>
+    <text x="128" y="70" font-size="13" font-weight="700" letter-spacing="1.6" fill="#a8e6b7">SLABLLM ENGINE v5.1.0 · NATIVE ggml-slab CORE · MIT</text>
 
     <text x="88" y="164" font-size="84" font-weight="800" letter-spacing="-2.4" fill="#ffffff">Slab<tspan fill="#8ab4f8">LLM</tspan></text>
     <text x="92" y="206" font-size="22" font-weight="500" fill="#cbd5e1">NVMe Direct-I/O MoE Slab Cache inside ggml / llama.cpp (Win · Mac · Linux)</text>
-    <text x="92" y="236" font-size="16" font-weight="500" fill="#94a3b8">v3.9 · CPU-only testing on a 32 GB Dell Latitude 5420</text>
+    <text x="92" y="236" font-size="16" font-weight="500" fill="#94a3b8">v5.1.0 · CPU-only testing on a 32 GB Dell Latitude 5420</text>
 
     <!-- Verified Proof Pills -->
     <rect x="88" y="264" width="186" height="38" rx="19" fill="url(#glass)" stroke="rgba(52,168,83,0.55)" stroke-width="1.2"/>
-    <text x="181" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#a8e6b7">73.0% peak RAM</text>
+    <text x="181" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#a8e6b7">71.33% peak RAM</text>
 
     <rect x="286" y="264" width="182" height="38" rx="19" fill="url(#glass)" stroke="rgba(66,133,244,0.55)" stroke-width="1.2"/>
-    <text x="377" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#eaf1ff">8.88 t/s · Flint</text>
+    <text x="377" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#eaf1ff">20.46 t/s · PP</text>
 
     <rect x="480" y="264" width="188" height="38" rx="19" fill="url(#glass)" stroke="rgba(251,188,4,0.55)" stroke-width="1.2"/>
-    <text x="574" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#fde68a">3.20 t/s · NemoChonk</text>
+    <text x="574" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#fde68a">3.58 t/s · TG</text>
 
     <rect x="680" y="264" width="194" height="38" rx="19" fill="url(#glass)" stroke="rgba(234,67,53,0.52)" stroke-width="1.2"/>
-    <text x="777" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#fca5a5">R · 0 ms repack</text>
+    <text x="777" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#fca5a5">75.90% hit rate</text>
 
     <text x="92" y="330" font-size="13" font-weight="600" letter-spacing="2" fill="#8fa8d8">BY MALIK BELKACEMI (MLKBLK-IT) · MONTRÉAL · POWERING SLABSTUDIO</text>
   </g>

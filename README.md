@@ -16,7 +16,7 @@
 
 - Flint 40B, short prompt, 8.88 vs 4.36 tok/s stock from the v3.8 reference session. Sessions differ.
 - NemoChonk 95B, 49.72 GiB on disk in the comparison, about 3.20 tok/s sustained in the v3.9 battery. No comparable stock reference.
-- R finish, 0 ms repack on covered types, 32,160 reported comparisons per type. `raw_computes = 0` is a counter and does not independently prove exactness.
+- Raw-GGUF kernel path ("R"), 0 ms repack on covered types, 32,160 reported comparisons per type. `raw_computes = 0` is a counter and does not independently prove exactness.
 - Battery peak 72.9792%, rounded to 73.0%. SlabStudio peaked at 71.64% in the four-engine comparison.
 
 ![Historical benchmark chart](assets/slabllm-benchmarks.svg)
@@ -44,7 +44,7 @@ Four engines / Quatre moteurs · [![PDF EN](https://img.shields.io/badge/PDF-EN-
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg" width="100%" alt="SlabLLM v1.0 — Zero-OS-Cache Direct-I/O NVMe + Bounded-RAM LLM Runtime" />
+<img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg" width="100%" alt="SlabLLM v5.1.0 — Zero-OS-Cache Direct-I/O NVMe + Bounded-RAM LLM Runtime" />
 
 <br/>
 
@@ -81,7 +81,7 @@ Try loading a **17–19 GB GGUF** model (`Qwen3-Coder-30B-A3B`, `Nanbeige-33B`, 
 
 ---
 
-## SlabLLM v5.0.1 (2026-12-24, measured)
+## SlabLLM v5.0.1 baseline (2026-12-24, historical — A/B baseline for v5.1.0)
 
 Version split: the `slabllm-server.exe` `--version` banner still prints `SlabLLM Engine v4.2`; the live `GET /slab/stats` endpoint reports the true `engine_version: "5.0.1"`. **Read `/slab/stats`, not the banner.**
 
@@ -119,7 +119,7 @@ Same-host A/B vs v5.0.1 (`-c 8192`, Gemma-4-26B-A4B Q4_K_M, `temp=0`, `seed=42`,
 
 ---
 
-## SlabLLM v3.9 (2026-12-23, measured)
+## SlabLLM v3.9 (2026-12-23, historical, measured)
 
 Engine state: branch `main`, built with Clang/LLVM 23.1.7, 14 `ggml-cpu-*.dll`, 0 `libomp140` imports, server SHA-256 `CE1991094417C64B9AAC0F7DA756821E52122DEEFD5B8BB2E03EC5E4A6AC22E5`.
 
@@ -258,7 +258,7 @@ Rather than manually rewriting 60+ rapidly evolving model graphs in Rust, **`v1.
 ## Part of the MlkBlk-IT Unified Local-First AI Ecosystem
 
 - **[SlabLLM](https://github.com/MlkBlk-IT/SlabLLM)** *(MIT)* — Direct-I/O NVMe + Bounded-RAM CPU LLM Runtime (this repo)
-- **[Smart MCP Router](https://github.com/MlkBlk-IT/Smart-MCP-Router)** *(MIT)* — 4-Tool Frozen-Prefix Local MCP Meta-Router (`2,158 B` KV-locked prefix, `93.2%` median token reduction)
+- **[Smart MCP Router](https://github.com/MlkBlk-IT/Smart-MCP-Router)** *(MIT)* — 4-Tool Frozen-Prefix Local MCP Meta-Router (`2,158 B` KV-locked prefix, `99.1%` token savings)
 - **[Unified Memory MCP](https://github.com/MlkBlk-IT/Unified-Memory-MCP)** *(MIT)* — Shared Multi-Agent SQLite FTS5 + Qdrant 384D ONNX Memory Bus (`1.21 ms` p50, `48.6 MB` RSS, live-verified with SlabLLM)
 - **[SlabStudio](https://github.com/MlkBlk-IT/AVX512-Studio)** — Windows Desktop AI Workstation & Always-On Gateway powered by SlabLLM
 - **[ACT-AI](https://github.com/MlkBlk-IT/ACT-AI)** — Local AI Model Discovery, Hardware Fit & Supply-Chain Auditor (`Grade A–F`)

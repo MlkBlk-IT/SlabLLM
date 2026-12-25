@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 520" width="1400" height="520" role="img" aria-labelledby="t d">
-  <title id="t">SlabLLM v3.9 Measured Benchmarks — Dell Latitude 5420, Intel i7-1185G7, 32 GB, CPU-only</title>
-  <desc id="d">Verified v3.9 decode speeds on a 32 GB CPU-only laptop. Peak RAM 73.0 percent. 16 GB not tested. Flint stock figures from the v3.8 session.</desc>
+  <title id="t">SlabLLM v5.1.0 Measured Same-Host A/B — Dell Latitude 5420, Intel i7-1185G7, 32 GB, CPU-only</title>
+  <desc id="d">SlabLLM v5.1.0 vs v5.0.1 baseline on Gemma-4-26B-A4B Q4_K_M, ctx 8192: prefill 15.669 to 20.456 tokens per second, decode 3.239 to 3.580, hit rate 70.611 to 75.896 percent, RAM peak 71.33 percent under the 75 percent cap, identical 160-token output.</desc>
   <defs>
     <clipPath id="c"><rect width="1400" height="520" rx="28"/></clipPath>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -22,65 +22,66 @@
   <rect x="1" y="1" width="1398" height="518" rx="27" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
 
   <g font-family="Inter,'Segoe UI',system-ui,sans-serif">
-    <text x="56" y="48" font-size="24" font-weight="800" fill="#ffffff">SlabLLM v3.9 — Measured Laptop Benchmarks</text>
-    <text x="56" y="74" font-size="13.5" fill="#94a3b8">Dell Latitude 5420 · Intel i7-1185G7 · 32 GB · CPU-only · Flint stock figures from the v3.8 session</text>
+    <text x="56" y="48" font-size="24" font-weight="800" fill="#ffffff">SlabLLM v5.1.0 — Same-Host A/B, Measured</text>
+    <text x="56" y="74" font-size="13.5" fill="#94a3b8">Dell Latitude 5420 · Intel i7-1185G7 · 32 GB · CPU-only · Gemma-4-26B-A4B Q4_K_M · ctx 8192 · temp 0 · seed 42 · n=1 per side</text>
 
-    <!-- Left Card: Flint 40B vs stock -->
+    <!-- Left Card: baseline vs v5.1.0 -->
     <rect x="56" y="96" width="612" height="368" rx="18" fill="rgba(7,16,34,0.52)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
-    <text x="82" y="128" font-size="16" font-weight="700" fill="#8ab4f8">1. Flint 40B Q4_K_M vs stock llama.cpp</text>
+    <text x="82" y="128" font-size="16" font-weight="700" fill="#8ab4f8">1. Prefill (PP) — baseline v5.0.1 vs v5.1.0</text>
 
-    <text x="82" y="160" font-size="13.5" font-weight="600" fill="#fca5a5">Court · stock 4.36 t/s</text>
+    <text x="82" y="160" font-size="13.5" font-weight="600" fill="#fca5a5">Baseline v5.0.1 · 15.669 t/s</text>
     <rect x="82" y="170" width="500" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
-    <rect x="82" y="170" width="99" height="24" rx="8" fill="#ea4335"/>
-    <text x="190" y="187" font-size="13" font-weight="800" fill="#fca5a5">4.36 t/s</text>
+    <rect x="82" y="170" width="357" height="24" rx="8" fill="#ea4335"/>
+    <text x="448" y="187" font-size="13" font-weight="800" fill="#fca5a5">15.669 t/s</text>
 
-    <text x="82" y="216" font-size="13.5" font-weight="600" fill="#a8e6b7">Court · SlabLLM v3.9  8.88 t/s · 71.7 % RAM · MD5 + logprobs</text>
+    <text x="82" y="216" font-size="13.5" font-weight="600" fill="#a8e6b7">SlabLLM v5.1.0 · 20.456 t/s · +30.6 %</text>
     <rect x="82" y="226" width="500" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
-    <rect x="82" y="226" width="202" height="24" rx="8" fill="#34a853"/>
-    <text x="294" y="243" font-size="13" font-weight="800" fill="#a8e6b7">8.88 t/s</text>
+    <rect x="82" y="226" width="466" height="24" rx="8" fill="#34a853"/>
+    <text x="556" y="243" font-size="13" font-weight="800" fill="#a8e6b7">20.456 t/s</text>
 
-    <text x="82" y="274" font-size="13.5" font-weight="600" fill="#fca5a5">Long · stock 4.51 t/s · TTFT 144.4 s</text>
-    <rect x="82" y="284" width="500" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
-    <rect x="82" y="284" width="102" height="24" rx="8" fill="#ea4335"/>
-    <text x="194" y="301" font-size="13" font-weight="800" fill="#fca5a5">4.51 t/s</text>
+    <text x="82" y="278" font-size="16" font-weight="700" fill="#8ab4f8">Decode (TG)</text>
 
-    <text x="82" y="330" font-size="13.5" font-weight="600" fill="#a8e6b7">Long · SlabLLM v3.9  7.25 t/s · TTFT 68.1 s · 72.2 % RAM</text>
-    <rect x="82" y="340" width="500" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
-    <rect x="82" y="340" width="165" height="24" rx="8" fill="#34a853"/>
-    <text x="257" y="357" font-size="13" font-weight="800" fill="#a8e6b7">7.25 t/s</text>
+    <text x="82" y="306" font-size="13.5" font-weight="600" fill="#fca5a5">Baseline v5.0.1 · 3.239 t/s</text>
+    <rect x="82" y="316" width="500" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
+    <rect x="82" y="316" width="315" height="24" rx="8" fill="#ea4335"/>
+    <text x="406" y="333" font-size="13" font-weight="800" fill="#fca5a5">3.239 t/s</text>
 
-    <rect x="82" y="382" width="560" height="62" rx="14" fill="rgba(66,133,244,0.12)" stroke="rgba(66,133,244,0.35)" stroke-width="1"/>
-    <text x="102" y="406" font-size="13" fill="#cbd5e1">Court: logprob diff 0.000000 · MD5 = stock</text>
-    <text x="102" y="428" font-size="13" fill="#cbd5e1">Long: MD5 = stock · TTFT 68.1 s vs 144.4 s</text>
+    <text x="82" y="362" font-size="13.5" font-weight="600" fill="#a8e6b7">SlabLLM v5.1.0 · 3.580 t/s · +10.5 %</text>
+    <rect x="82" y="372" width="500" height="24" rx="8" fill="rgba(255,255,255,0.06)"/>
+    <rect x="82" y="372" width="348" height="24" rx="8" fill="#34a853"/>
+    <text x="439" y="389" font-size="13" font-weight="800" fill="#a8e6b7">3.580 t/s</text>
 
-    <!-- Right Card: other models -->
+    <rect x="82" y="416" width="560" height="34" rx="12" fill="rgba(66,133,244,0.12)" stroke="rgba(66,133,244,0.35)" stroke-width="1"/>
+    <text x="102" y="438" font-size="12.5" fill="#cbd5e1">Identical 160-token output · content_sha 37c6d495b2cbb010 on both sides</text>
+
+    <!-- Right Card: other verified deltas -->
     <rect x="692" y="96" width="652" height="368" rx="18" fill="rgba(7,16,34,0.52)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
-    <text x="718" y="128" font-size="16" font-weight="700" fill="#fde68a">2. Other verified v3.9 runs</text>
+    <text x="718" y="128" font-size="16" font-weight="700" fill="#fde68a">2. Verified v5.1.0 deltas</text>
 
-    <text x="718" y="162" font-size="13" font-weight="700" fill="#ffffff">Qwen3-Coder 30B · Court · 62.2 % RAM</text>
-    <rect x="718" y="172" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
-    <rect x="718" y="172" width="268" height="22" rx="6" fill="#4285f4"/>
-    <text x="1160" y="188" font-size="13" font-weight="800" fill="#8ab4f8">13.09 t/s</text>
+    <text x="718" y="166" font-size="13" font-weight="700" fill="#ffffff">Expert hit rate · 75.90 % (+5.29 pts vs 70.61 %)</text>
+    <rect x="718" y="176" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
+    <rect x="718" y="176" width="326" height="22" rx="6" fill="#4285f4"/>
+    <text x="1160" y="192" font-size="13" font-weight="800" fill="#8ab4f8">75.90 %</text>
 
-    <text x="718" y="216" font-size="13" font-weight="700" fill="#ffffff">NemoChonk 95B (53.38 GB) · Court · 72.0 % RAM</text>
-    <rect x="718" y="226" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
-    <rect x="718" y="226" width="66" height="22" rx="6" fill="#38bdf8"/>
-    <text x="1160" y="242" font-size="13" font-weight="800" fill="#7dd3fc">3.22 t/s</text>
+    <text x="718" y="224" font-size="13" font-weight="700" fill="#ffffff">Load time · 6.62 s (-6.9 % vs 7.10 s)</text>
+    <rect x="718" y="234" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
+    <rect x="718" y="234" width="285" height="22" rx="6" fill="#38bdf8"/>
+    <text x="1160" y="250" font-size="13" font-weight="800" fill="#7dd3fc">6.62 s</text>
 
-    <text x="718" y="270" font-size="13" font-weight="700" fill="#ffffff">NemoChonk 95B · Sustained · 72.2 % RAM</text>
-    <rect x="718" y="280" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
-    <rect x="718" y="280" width="66" height="22" rx="6" fill="#38bdf8"/>
-    <text x="1160" y="296" font-size="13" font-weight="800" fill="#7dd3fc">3.20 t/s</text>
+    <text x="718" y="282" font-size="13" font-weight="700" fill="#ffffff">NVMe read traffic · -21.6 %</text>
+    <rect x="718" y="292" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
+    <rect x="718" y="292" width="337" height="22" rx="6" fill="#34a853"/>
+    <text x="1160" y="308" font-size="13" font-weight="800" fill="#a8e6b7">-21.6 %</text>
 
-    <text x="718" y="324" font-size="13" font-weight="700" fill="#ffffff">LFM2.5 8B · Long · stock 19.53 t/s · 44.4 % RAM · bit-exact</text>
-    <rect x="718" y="334" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
-    <rect x="718" y="334" width="400" height="22" rx="6" fill="#fbbc04"/>
-    <text x="1160" y="350" font-size="13" font-weight="800" fill="#fde68a">20.59 t/s</text>
+    <text x="718" y="340" font-size="13" font-weight="700" fill="#ffffff">/slab/stats worst latency · 104.27 ms (-89.2 %)</text>
+    <rect x="718" y="350" width="430" height="22" rx="6" fill="rgba(255,255,255,0.06)"/>
+    <rect x="718" y="350" width="393" height="22" rx="6" fill="#fbbc04"/>
+    <text x="1160" y="366" font-size="13" font-weight="800" fill="#fde68a">104.27 ms</text>
 
-    <text x="718" y="386" font-size="12.5" fill="#cbd5e1">LFM2.5 Long vs stock 19.53 t/s · same MD5 · logprob diff 0</text>
-    <text x="718" y="410" font-size="12.5" fill="#94a3b8">NemoChonk: no stock reference (model larger than 32 GB RAM)</text>
-    <text x="718" y="434" font-size="12.5" fill="#94a3b8">Flint Long figure: complement rerun 7.25 t/s (not the 3.53 disk run)</text>
+    <text x="718" y="404" font-size="12.5" fill="#cbd5e1">RAM peak 71.33 % (baseline 69.55 %) · under the 75 % guard · 0 exceedance</text>
+    <text x="718" y="428" font-size="12.5" fill="#94a3b8">Banner and /slab/stats both report 5.1.0 · full table: BENCHMARK_V5_1_AB.md</text>
+    <text x="718" y="452" font-size="12.5" fill="#94a3b8">Source: ab_v51_results.json · measured 2026-12-25</text>
 
-    <text x="56" y="492" font-size="12.5" font-weight="600" fill="#8fa8d8">Latitude 5420 i7-1185G7 32 GB CPU-only · peak RAM max 73.0 % · R repack 0 ms · raw_computes = 0 · 16 GB not tested</text>
+    <text x="56" y="492" font-size="12.5" font-weight="600" fill="#8fa8d8">Latitude 5420 i7-1185G7 32 GB CPU-only · SlabLLM v5.1.0 · ab_v51_results.json · measured 2026-12-25</text>
   </g>
 </svg>

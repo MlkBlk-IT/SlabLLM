@@ -44,7 +44,7 @@ Four engines / Quatre moteurs · [![PDF EN](https://img.shields.io/badge/PDF-EN-
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg" width="100%" alt="SlabLLM v1.0 — Moteur LLM CPU Direct-I/O NVMe à RAM Bornée" />
+<img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabllm-hero.svg" width="100%" alt="SlabLLM v5.1.0 — Moteur LLM CPU Direct-I/O NVMe à RAM Bornée" />
 
 <br/>
 
@@ -68,7 +68,19 @@ Sur un ordinateur portable **32 Go sans carte graphique dédiée (0 GPU)**, lanc
 
 ---
 
-## SlabLLM v3.9 (2026-12-23, mesures)
+## SlabLLM v5.1.0 (2026-12-25, publie, mesure)
+
+5 correctifs moteur dans `engine-src/ggml/src/ggml-slab.cpp` (palier d'E/S adaptatif sur le debit effectif, decroissance `gate_mass` indexee par token + filtre de pollution du prefill, lookahead Markov avec coupe-circuit de confiance et drain non bloquant, hysteresis du plafond RAM, mutex relache autour de `WaitForMultipleObjects`). Chaines de version alignees : `--version` affiche `SlabLLM Engine v5.1.0` et `GET /slab/stats` renvoie `engine_version: "5.1.0"`.
+
+Deux archives plates dans `release/v5.1.0/dist/` :
+- `SlabLLM-v5.1.0-win-x64-avx512-vulkan.zip` — SHA-256 ZIP `BE8C64FA20E3231F2040976C9A4B533E4496AD58569CFA8616C8C5BFEDFE8B07` ; `slabllm-server.exe` SHA-256 `9CA1A8DEE1D8195472C5BB7CB43CB3C1CBD7D4FE3539BA2ADAC38FB40665930C`.
+- `SlabLLM-v5.1.0-win-x64-avx2-vulkan.zip` — SHA-256 ZIP `5EE317549D6AA09E8A5C86914ECB4B8032AC8C643B91877BAA3B11DB1671FBD9` ; `slabllm-server.exe` SHA-256 `AB7218AD3AB2650563B93CA3635C18E068FE8C612C4E9AFDF74D97D297502D9D`.
+
+A/B meme machine vs v5.0.1 (baseline) (`-c 8192`, Gemma-4-26B-A4B Q4_K_M, `temp=0`, `seed=42`, `n_predict=160`, `--max-sys-ram-pct 75`, n=1 par cote) : prefill `15,669 -> 20,456 t/s` (+30,6 %), decode `3,239 -> 3,580 t/s` (+10,5 %), hit rate `70,61 -> 75,90 %` (+5,29 pts), trafic lecture NVMe `-21,6 %`, pire latence `/slab/stats` `967,68 -> 104,27 ms` (-89,2 %), pic RAM `69,55 -> 71,33 %` (< plafond 75 %), sortie identique sur 160 tokens (`content_sha 37c6d495b2cbb010`). Table complete : [`BENCHMARK_V5_1_AB.md`](BENCHMARK_V5_1_AB.md).
+
+---
+
+## SlabLLM v3.9 (2026-12-23, historique, mesures)
 
 Etat du moteur : branche `slabllm-v39`, compile avec Clang/LLVM 23.1.7, 14 `ggml-cpu-*.dll`, 0 import `libomp140`, SHA-256 du serveur `CE1991094417C64B9AAC0F7DA756821E52122DEEFD5B8BB2E03EC5E4A6AC22E5`.
 
