@@ -15,7 +15,7 @@
 ## En bref
 
 - Flint 40B, prompt court, 8,88 contre 4,36 tok/s stock dans la session de référence v3.8. Les sessions diffèrent.
-- NemoChonk 95B, 49,72 GiB sur disque dans le comparatif, environ 3,20 tok/s en soutenu dans la batterie historique v3.9. Aucune référence stock comparable.
+- NemoChonk 95B (`UD-Q4_K_XL`, 49.72 GiB) : `3.22 t/s` (`v3.9` CLI), `3.10 t/s` cold (`v5.1.0` LIVE CLI, `70.2%` RAM), `2.0 t/s` TG / `7.4 t/s` PP (`71.4%` RAM) en preview `v5.2.0` GUI.
 - Finition R, repack 0 ms sur les types couverts, 32 160 comparaisons par type rapportées. `raw_computes = 0` est un compteur, sans preuve autonome d’exactitude.
 - Pic de la batterie 72,9792 %, soit 73,0 % arrondi. Le comparatif quatre moteurs atteint 71,64 % pour SlabStudio.
 
@@ -90,7 +90,7 @@ Machine de test : Dell Latitude 5420, Core i7-1185G7, 32 Go de RAM, sans carte g
 |---|---|---:|---:|---:|---|
 | Flint 40B `Q4_K_M` | prompt court | `8.88 tok/s` | `4.36 tok/s` `llama.cpp` stock (session v3.8) | `71.7 %` | identique au stock, ecart logprob `0.000000` |
 | Flint 40B `Q4_K_M` | prompt long (~3 100 tokens) | `7.25 tok/s`, TTFT `68.1 s` | `4.51 tok/s`, TTFT `144.4 s` stock (session v3.8) | `72.2 %` | identique au stock |
-| NemoChonk 95B MXFP4 (53,38 Go, 2 splits) | court / soutenu | `3.22` / `3.20 tok/s` | pas de reference stock (ne tient pas en 32 Go avec mmap) | `72.0` / `72.2 %` | identique a v3.8 et au chemin repack |
+| NemoChonk 95B `UD-Q4_K_XL` (49.72 GiB, 2 splits) | v3.9 CLI court / soutenu | `3.22` / `3.20 tok/s` | v5.1.0 LIVE CLI: `3.10 t/s` cold (`70.2%` RAM); v5.2.0 preview GUI: `2.0 TG / 7.4 PP` (`71.4%` RAM) | `72.0` / `72.2 %` | identique a v3.8 et au chemin repack |
 | Qwen4-35B-A3B `UD-IQ2_M` | court / long | `4.77` / `4.58 tok/s` | `5.04` / `4.61 tok/s` stock, meme session | `54.8` / `69.9 %` | identique au stock, ecart logprob `0.000000` |
 | Qwen3-Coder-30B-A3B | court / long | `13.09` / `6.17 tok/s` | `11.42` / `6.02 tok/s` v3.8, meme session | `62.2` / `72.1 %` | identique a v3.8 (court) |
 

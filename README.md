@@ -22,7 +22,7 @@
 ## At a Glance
 
 - Flint 40B, short prompt, 8.88 vs 4.36 tok/s stock from the v3.8 reference session. Sessions differ.
-- NemoChonk 95B, 49.72 GiB on disk in the comparison, about 3.20 tok/s sustained in the historical v3.9 battery. No comparable stock reference.
+- NemoChonk 95B (`UD-Q4_K_XL`, 49.72 GiB): `3.22 t/s` short / `3.20 t/s` sustained (`v3.9` CLI), `3.10 t/s` cold (`v5.1.0` LIVE CLI, `70.2%` RAM), `2.0 t/s` TG / `7.4 t/s` PP (`71.4%` RAM) on `v5.2.0` preview GUI.
 - Raw-GGUF kernel path ("R"), 0 ms repack on covered types, 32,160 reported comparisons per type. `raw_computes = 0` is a counter and does not independently prove exactness.
 - Battery peak 72.9792%, rounded to 73.0%. SlabStudio peaked at 71.64% in the four-engine comparison.
 
@@ -40,10 +40,10 @@ Historical chart, with its measurement protocol in the archived benchmarks secti
 | DeepSeek-763B (partial) | 311.80 GiB | 0.578 t/s | RAM cap 82 %, slab paging from NVMe |
 | MiniMax-M3.1 428B | 180.63 GiB | 3.096 TiB NVMe streamed | 0 crash |
 | Qwen3.8-177B | 103.69 GiB | 1.31–1.42 t/s | survives a 32 GB box |
-| NemoChonk-95B | 49.72 GiB | 3.20–3.33 t/s | LM Studio OOM · Jan crash · Unsloth 98.23 % RAM |
+| NemoChonk-95B (`UD-Q4_K_XL`) | 49.72 GiB | v3.9 CLI: 3.22 t/s · v5.1.0 LIVE CLI: 3.10 t/s cold · v5.2.0 preview GUI: 2.0 TG / 7.4 PP (71.4% RAM) | LM Studio OOM · Jan crash · Unsloth 98.23 % RAM |
 | Flint-40B | — | 8.88 t/s | short prompt, stock 4.36 t/s |
 
-**1-click all-in-one (Windows portable, 111.94 MiB, 1,283 files):**
+**1-click all-in-one (Windows portable, 111.94 MiB, 1,283 files: 6 tools + 3 PDFs; standalone SlabStudio app only is 105.03 MiB on AVX512-Studio):**
 [SlabStack-Christmas-2026-Windows-Portable.zip](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SlabStack-Christmas-2026-Windows-Portable.zip) · start with `SlabStack-QuickSetup.exe` (English, writes `config/mcp_config.json`).
 SHA-256 `7DA006EA276D1FD7A66376F000B75FDA39B5E6058B042536DB29A1B010074649` · hashes: [SHA256SUMS_CHRISTMAS_2026.txt](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SHA256SUMS_CHRISTMAS_2026.txt).
 
@@ -162,7 +162,7 @@ Test machine: Dell Latitude 5420, Core i7-1185G7, 32 GB RAM, no discrete GPU, Wi
 |---|---|---:|---:|---:|---|
 | Flint 40B `Q4_K_M` | short prompt | `8.88 tok/s` | `4.36 tok/s` stock `llama.cpp` (v3.8 session) | `71.7 %` | identical to stock, logprob diff `0.000000` |
 | Flint 40B `Q4_K_M` | long prompt (~3,100 tokens) | `7.25 tok/s`, TTFT `68.1 s` | `4.51 tok/s`, TTFT `144.4 s` stock (v3.8 session) | `72.2 %` | identical to stock |
-| NemoChonk 95B MXFP4 (53.38 GB, 2 splits) | short / sustained | `3.22` / `3.20 tok/s` | no stock reference (does not fit in 32 GB with mmap) | `72.0` / `72.2 %` | identical to v3.8 and to the repack path |
+| NemoChonk 95B `UD-Q4_K_XL` (49.72 GiB, 2 splits) | v3.9 CLI short / sustained | `3.22` / `3.20 tok/s` | v5.1.0 LIVE CLI: `3.10 t/s` cold (`70.2%` RAM); v5.2.0 preview GUI: `2.0 TG / 7.4 PP` (`71.4%` RAM) | `72.0` / `72.2 %` | identical to v3.8 and to the repack path |
 | Qwen4-35B-A3B `UD-IQ2_M` | short / long | `4.77` / `4.58 tok/s` | `5.04` / `4.61 tok/s` stock, same session | `54.8` / `69.9 %` | identical to stock, logprob diff `0.000000` |
 | Qwen3-Coder-30B-A3B | short / long | `13.09` / `6.17 tok/s` | `11.42` / `6.02 tok/s` v3.8, same session | `62.2` / `72.1 %` | identical to v3.8 (short) |
 
