@@ -17,7 +17,7 @@ authors:
     affiliation: "EMICA, Montreal, Canada"
 license: MIT
 repository-code: "https://github.com/MlkBlk-IT/SlabLLM"
-url: "https://github.com/MlkBlk-IT/SlabLLM"
+url: "https://mlkblk-it.github.io/"
 keywords:
   - llm
   - llama-cpp

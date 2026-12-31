@@ -1,3 +1,7 @@
+# SlabLLM — CPU-Only MoE LLM Inference Engine (NVMe Direct-I/O & AVX-512)
+
+SlabLLM is a CPU-only Mixture-of-Experts (MoE) LLM inference engine for Windows local AI. It pages experts with NVMe Direct-I/O slab I/O, runs AVX-512 raw GGUF kernels, and keeps a bounded RAM ceiling with zero dedicated GPU. It is the engine core of the SlabLLM Suite. Desktop workstation: [SlabLLM Studio](https://github.com/MlkBlk-IT/AVX512-Studio). Release archive: [HF Dataset](https://huggingface.co/datasets/MlkBlk/SlabLLM-v5.1.0-Christmas-Release). Portal: [SlabLLM Portal](https://huggingface.co/spaces/MlkBlk/SlabLLM-Portal). Hub: [mlkblk-it.github.io](https://mlkblk-it.github.io/).
+
 <p align="center"><a href="https://github.com/MlkBlk-IT/SlabLLM/releases/tag/v5.1.0-christmas"><img src="https://raw.githubusercontent.com/MlkBlk-IT/SlabLLM/main/assets/slabstack-christmas-2026-hero.svg" alt="SlabStack Christmas Mega Release 2026 — 95B to 763B MoE on a 32GB CPU-only Laptop" width="100%" /></a></p>
 
 > [!IMPORTANT]
@@ -127,7 +131,7 @@ Both bundles verified by real unzip + `slabllm-server.exe --list-devices` → `e
 | Version | Model | Run | Load | Prefill (PP) | Decode (TG) | Peak RAM | Output check |
 |---|---|---|---:|---:|---:|---:|---|
 | `v4.2` | DeepSeek-763B (ref) | historical | — | — | `0.685 t/s` (broken case, user-cited) | — | — |
-| `v5.0` | OLMoE-1B-7B / Granite | QA battery | — | — | QA battery (incomplete/incoherent) | — | **QA FAIL** |
+| `v5.0` | legacy MoE 1B-7B / Granite | QA battery | — | — | QA battery (incomplete/incoherent) | — | **QA FAIL** |
 | `v5.0.1` | Qwen4-35B-A3B `UD-IQ2_M` (Dell, CPU) | cold | — | `6.976 t/s` | `4.576 t/s` | `63.28 %` | 132 tok, `finish=stop` |
 | `v5.0.1` | Qwen3.8-177B | clean 128-tok | `16.03 s` | `1.529 t/s` | `1.189 t/s` | `74.97 %` (WMI), `75.2 %` x3 (sampler) | **FAIL** vs `<=74.5 %` target |
 | `v5.0.1` | Qwen4-35B-A3B `UD-IQ2_M` (**Asus A/B/C**, RTX 3050 Ti) | A stock mmap CPU | `72.8 s` | `3.61 t/s` | `5.15 t/s` (213 tok) | `99.0 %` | coherent (213 tok) |
@@ -264,7 +268,7 @@ slab-core infer-moe Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf \
 slab-core infer-dense Nanbeige4.3-33B-Q4_K_M.gguf \
   --prompt "Summarize: ..." --max-tokens 64 --max-sys-ram-pct 70 --speculate-k 4 --threads 4
 
-# 4. Launch OpenAI-compatible + MCP Tool-Calling local server on 127.0.0.1:1236
+# 4. Launch OpenAI-compatible + MCP Tool-Calling local server on the loopback interface
 slab-core serve Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf --port 1236 --max-sys-ram-pct 70 --threads 4
 ```
 
