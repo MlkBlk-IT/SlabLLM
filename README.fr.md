@@ -17,7 +17,7 @@
 - Flint 40B, prompt court, 8,88 contre 4,36 tok/s stock dans la session de référence v3.8. Les sessions diffèrent.
 - NemoChonk 95B (`UD-Q4_K_XL`, 49.72 GiB) : `3.22 t/s` (`v3.9` CLI), `3.10 t/s` cold (`v5.1.0` LIVE CLI, `70.2%` RAM), `2.0 t/s` TG / `7.4 t/s` PP (`71.4%` RAM) en preview `v5.2.0` GUI.
 - Finition R, repack 0 ms sur les types couverts, 32 160 comparaisons par type rapportées. `raw_computes = 0` est un compteur, sans preuve autonome d’exactitude.
-- Pic de la batterie 72,9792 %, soit 73,0 % arrondi. Le comparatif quatre moteurs atteint 71,64 % pour SlabStudio.
+- Pic de la batterie 72,9792 %, soit 73,0 % arrondi. Le comparatif quatre moteurs atteint 71,64 % pour SlabLLM Studio.
 
 <a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/assets/slabllm-benchmarks.svg"><img src="assets/slabllm-benchmarks.svg" alt="Historical benchmark chart" width="100%" /></a>
 
@@ -27,13 +27,13 @@ Graphique historique, protocole de la campagne indiqué dans la section des mesu
 
 Technical report / Rapport technique · [![PDF EN](https://img.shields.io/badge/PDF-EN-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) / [![PDF FR](https://img.shields.io/badge/PDF-FR-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf)
 
-LM Studio vs SlabStudio · [![PDF EN](https://img.shields.io/badge/PDF-EN-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/LMStudio_vs_SlabStudio_v3.9_EN.pdf) / [![PDF FR](https://img.shields.io/badge/PDF-FR-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/LMStudio_vs_SlabStudio_v3.9_FR.pdf)
+LM Studio vs SlabLLM Studio · [![PDF EN](https://img.shields.io/badge/PDF-EN-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/LMStudio_vs_SlabStudio_v3.9_EN.pdf) / [![PDF FR](https://img.shields.io/badge/PDF-FR-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/LMStudio_vs_SlabStudio_v3.9_FR.pdf)
 
 Four engines / Quatre moteurs · [![PDF EN](https://img.shields.io/badge/PDF-EN-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/Desktop_4Engines_Comparison_v3.9_EN.pdf) / [![PDF FR](https://img.shields.io/badge/PDF-FR-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/Desktop_4Engines_Comparison_v3.9_FR.pdf)
 
 [Recherche ouverte et revue par les pairs](docs/open-research/INDEX.md)
 
-[SlabStudio-Portable](https://github.com/MlkBlk-IT/AVX512-Studio/releases)
+[SlabLLM Studio-Portable](https://github.com/MlkBlk-IT/AVX512-Studio/releases)
 
 ## Démarrage rapide
 
@@ -64,7 +64,7 @@ Sur un ordinateur portable **32 Go sans carte graphique dédiée (0 GPU)**, lanc
 - **Accélère les modèles MoE** via un cache d'experts adaptatif (`LFU-Decay`) + `Block-Grouped Prefill` (**96,9 % de hit**, **+36 % plus rapide que `llama.cpp` en prefill**, **53× plus rapide au chargement : `0,61 s`**).
 - **Fait tourner les gros modèles Dense (> RAM)** via streaming Ping-Pong NVMe asynchrone + **vérification spéculative multi-tokens sans perte (`Prompt-Lookup K=4`)** (**÷5,7 à ÷10 d'I/O SSD/token**, **×1,85 à ×4,15 plus rapide**, sortie bit-identique).
 - **Nouveau en `v1.1.0` — Patch minimal `ggml` / `llama.cpp` ([`patches/slabllm-v1.1-directio-ramcap.patch`](patches/slabllm-v1.1-directio-ramcap.patch), `142+/1-` lignes)** : compatible immédiatement avec les **60+ familles open-weight et toutes les quants** (`Llama`, `Qwen`, `Gemma`, `DeepSeek`, `Mistral`, `Kimi`, `GLM`, `Nemotron`, `Muse-Glimmer`, `IQ*`, `MXFP4`, Metal, AVX-512). Ajoute **`F_NOCACHE` sur macOS**, le gouverneur live **`--max-sys-ram-pct`** / **`--max-sys-ram-strict`** et l'auto-bascule `auto → dio` (**`12,16–13,09 tok/s`** sur `Qwen3-Coder-30B-A3B` à `82,9–85,8 %` RAM vs **`99,4 %` / `32,26 s`** sur LM Studio ; **`1,88 tok/s`** sur `Muse-Glimmer-1.5-30B` Dense à `70,1 %` RAM). Script 1-commande : [`scripts/bench_vs_mmap.py`](scripts/bench_vs_mmap.py) · Détails : [`docs/RFC_LLAMA_CPP_UPSTREAM.md`](docs/RFC_LLAMA_CPP_UPSTREAM.md).
-- **Intègre un serveur local OpenAI + Tool Calling MCP (`slab-core serve`)**, connecté nativement à **[SlabStudio](https://github.com/MlkBlk-IT/AVX512-Studio)** et au bus **[Smart MCP Router + Unified Memory](https://github.com/MlkBlk-IT/unified-agent-env)**.
+- **Intègre un serveur local OpenAI + Tool Calling MCP (`slab-core serve`)**, connecté nativement à **[SlabLLM Studio](https://github.com/MlkBlk-IT/AVX512-Studio)** et au bus **[Smart MCP Router + Unified Memory](https://github.com/MlkBlk-IT/unified-agent-env)**.
 
 ---
 
@@ -132,7 +132,7 @@ Rapport technique : [`SlabLLM_Technical_Report_v3.9_FR.pdf`](docs/reports/SlabLL
 | **Muse-Glimmer-30B** (`14.61 Go` **Dense**) | **`PingPong + SpecK4 @ 70 %`** | `11,09 s` | `1.79 ± 0.10 t/s` | **`1.46 ± 0.03 t/s`** | **`155.8`** | **`69.2 %`** | **`12/12` sans perte (×1.85)** |
 
 - **Sécurité thermique SSD mesurée** : Kingston `SNV3S1000G` est passé de `64 °C` → `68 °C` → **`53 °C`** (`Wear 0 %`) sur 54 runs complets ; la RAM est retombée à **`25.5 %`** à l'arrêt.
-- **Preuve live OpenAI + Tool Call MCP ([`benchmarks/mcp_tool_call_proof.json`](benchmarks/mcp_tool_call_proof.json))** : sur `Qwen3-Coder-30B-A3B` (`17,28 Go`, `--max-sys-ram-pct 70`), `slab-core serve` a émis `unified_memory_health({})` (**`650,8 ms` de chargement**, **`6,31 tok/s` prefill**, **`67,8 %` RAM PC**), interrogé le vrai serveur local `Unified-Memory MCP` (`:8767`, `101/101` mémoires Qdrant, `1,21 ms` p50), puis rédigé le rapport final au tour 2 (**`95,6 %` cache hit**, **`49,77 Mo/tok` NVMe**, **`66,9 %` RAM PC**).
+- **Preuve live OpenAI + Tool Call MCP ([`benchmarks/mcp_tool_call_proof.json`](benchmarks/mcp_tool_call_proof.json))** : sur `Qwen3-Coder-30B-A3B` (`17,28 Go`, `--max-sys-ram-pct 70`), `slab-core serve` a émis `unified_memory_health({})` (**`650,8 ms` de chargement**, **`6,31 tok/s` prefill**, **`67,8 %` RAM PC**), interrogé le vrai serveur local `Unified-Memory MCP` (`:8767`, `101/101` mémoires Qdrant, `1,18–1,21 ms` p50), puis rédigé le rapport final au tour 2 (**`95,6 %` cache hit**, **`49,77 Mo/tok` NVMe**, **`66,9 %` RAM PC**).
 
 <p align="center">
 </p>
@@ -162,7 +162,7 @@ RUSTFLAGS="-C target-cpu=native" cargo build --release
 <summary>Versions précédentes et feuille de route</summary>
 
 ## Feuille de route vers 100 % des familles open-weight (`v1.1`)
-- **`v1.0.0` (disponible)** : noyau Rust autonome 930 Ko (`qwen3moe`, `minicpm5_moe`, `llama`, `muse-glimmer` ; 9 quantifications `F32..Q6_K`), serveur OpenAI + Tool Calling, intégration native dans **SlabStudio** (repli auto `llama.cpp` pour les autres architectures).
+- **`v1.0.0` (disponible)** : noyau Rust autonome 930 Ko (`qwen3moe`, `minicpm5_moe`, `llama`, `muse-glimmer` ; 9 quantifications `F32..Q6_K`), serveur OpenAI + Tool Calling, intégration native dans **SlabLLM Studio** (repli auto `llama.cpp` pour les autres architectures).
 - **`v1.1.0` (en préparation)** : greffe directe de notre allocateur `SlabLLM` Direct-I/O + cache d'experts borné dans un backend **`ggml` / `llama.cpp` (MIT)** pour couvrir **100 % des familles open-weight** (`Qwen`, `Meta Llama`, `GPT-OSS`, `Kimi`, `Mistral`, `DeepSeek`, `LFM`, `GLM`, `Gemma`, `Inkling`, `Nemotron`, `Granite`, `Phi`, `Ernie`, `Laguna`, `MiniMax`) et **toutes les quantifications dont `MXFP4`**, sur Windows AVX-512 et macOS Metal.
 
 ---

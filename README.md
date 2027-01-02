@@ -28,7 +28,7 @@ SlabLLM is a CPU-only Mixture-of-Experts (MoE) LLM inference engine for Windows 
 - Flint 40B, short prompt, 8.88 vs 4.36 tok/s stock from the v3.8 reference session. Sessions differ.
 - NemoChonk 95B (`UD-Q4_K_XL`, 49.72 GiB): `3.22 t/s` short / `3.20 t/s` sustained (`v3.9` CLI), `3.10 t/s` cold (`v5.1.0` LIVE CLI, `70.2%` RAM), `2.0 t/s` TG / `7.4 t/s` PP (`71.4%` RAM) on `v5.2.0` preview GUI.
 - Raw-GGUF kernel path ("R"), 0 ms repack on covered types, 32,160 reported comparisons per type. `raw_computes = 0` is a counter and does not independently prove exactness.
-- Battery peak 72.9792%, rounded to 73.0%. SlabStudio peaked at 71.64% in the four-engine comparison.
+- Battery peak 72.9792%, rounded to 73.0%. SlabLLM Studio peaked at 71.64% in the four-engine comparison.
 
 <a href="https://github.com/MlkBlk-IT/SlabLLM/blob/main/assets/slabllm-benchmarks.svg"><img src="assets/slabllm-benchmarks.svg" alt="Historical benchmark chart" width="100%" /></a>
 
@@ -47,7 +47,7 @@ Historical chart, with its measurement protocol in the archived benchmarks secti
 | NemoChonk-95B (`UD-Q4_K_XL`) | 49.72 GiB | v3.9 CLI: 3.22 t/s · v5.1.0 LIVE CLI: 3.10 t/s cold · v5.2.0 preview GUI: 2.0 TG / 7.4 PP (71.4% RAM) | LM Studio OOM · Jan crash · Unsloth 98.23 % RAM |
 | Flint-40B | — | 8.88 t/s | short prompt, stock 4.36 t/s |
 
-**1-click all-in-one (Windows portable, 111.94 MiB, 1,283 files: 6 tools + 3 PDFs; standalone SlabStudio app only is 105.03 MiB on AVX512-Studio):**
+**1-click all-in-one (Windows portable, 111.94 MiB, 1,283 files: 6 tools + 3 PDFs; standalone SlabLLM Studio app only is 105.03 MiB on AVX512-Studio):**
 [SlabStack-Christmas-2026-Windows-Portable.zip](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SlabStack-Christmas-2026-Windows-Portable.zip) · start with `SlabStack-QuickSetup.exe` (English, writes `config/mcp_config.json`).
 SHA-256 `7DA006EA276D1FD7A66376F000B75FDA39B5E6058B042536DB29A1B010074649` · hashes: [SHA256SUMS_CHRISTMAS_2026.txt](https://github.com/MlkBlk-IT/SlabLLM/releases/download/v5.1.0-christmas/SHA256SUMS_CHRISTMAS_2026.txt).
 
@@ -65,13 +65,13 @@ Release: [v5.1.0-christmas](https://github.com/MlkBlk-IT/SlabLLM/releases/tag/v5
 
 Technical report / Rapport technique · [![PDF EN](https://img.shields.io/badge/PDF-EN-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/SlabLLM_Technical_Report_v3.9_EN.pdf) / [![PDF FR](https://img.shields.io/badge/PDF-FR-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/SlabLLM_Technical_Report_v3.9_FR.pdf)
 
-LM Studio vs SlabStudio · [![PDF EN](https://img.shields.io/badge/PDF-EN-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/LMStudio_vs_SlabStudio_v3.9_EN.pdf) / [![PDF FR](https://img.shields.io/badge/PDF-FR-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/LMStudio_vs_SlabStudio_v3.9_FR.pdf)
+LM Studio vs SlabLLM Studio · [![PDF EN](https://img.shields.io/badge/PDF-EN-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/LMStudio_vs_SlabStudio_v3.9_EN.pdf) / [![PDF FR](https://img.shields.io/badge/PDF-FR-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/LMStudio_vs_SlabStudio_v3.9_FR.pdf)
 
 Four engines / Quatre moteurs · [![PDF EN](https://img.shields.io/badge/PDF-EN-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/Desktop_4Engines_Comparison_v3.9_EN.pdf) / [![PDF FR](https://img.shields.io/badge/PDF-FR-4285f4?style=flat-square&labelColor=0b1f4d)](docs/reports/Desktop_4Engines_Comparison_v3.9_FR.pdf)
 
 [Open Research & Peer Review](docs/open-research/INDEX.md)
 
-[SlabStudio-Portable](https://github.com/MlkBlk-IT/AVX512-Studio/releases)
+[SlabLLM Studio-Portable](https://github.com/MlkBlk-IT/AVX512-Studio/releases)
 
 ## Quick Start
 
@@ -226,7 +226,7 @@ Technical report: [`SlabLLM_Technical_Report_v3.9_EN.pdf`](docs/reports/SlabLLM_
 <p align="center">
 </p>
 
-- **Verified End-to-End OpenAI + Live MCP Tool Call ([`benchmarks/mcp_tool_call_proof.json`](benchmarks/mcp_tool_call_proof.json)):** `slab-core serve` running `Qwen3-Coder-30B-A3B` (`17.28 GB`) at `--max-sys-ram-pct 70` emitted structured OpenAI `tool_calls` (`unified_memory_health({})`, **`650.8 ms` load**, **`6.31 tok/s` prefill**, **`67.8%` PC RAM**), queried the live local **Unified-Memory MCP (`:<MCP_PORT>`, HTTP 200: `101/101` Qdrant-synced memories, `1.21 ms` p50)**, and synthesized the final health report on Turn 2 (**`95.6%` decode cache hit**, **`49.77 MB/tok` NVMe**, **`66.9%` PC RAM**).
+- **Verified End-to-End OpenAI + Live MCP Tool Call ([`benchmarks/mcp_tool_call_proof.json`](benchmarks/mcp_tool_call_proof.json)):** `slab-core serve` running `Qwen3-Coder-30B-A3B` (`17.28 GB`) at `--max-sys-ram-pct 70` emitted structured OpenAI `tool_calls` (`unified_memory_health({})`, **`650.8 ms` load**, **`6.31 tok/s` prefill**, **`67.8%` PC RAM**), queried the live local **Unified-Memory MCP (`:<MCP_PORT>`, HTTP 200: `101/101` Qdrant-synced memories, `1.18–1.21 ms` p50)**, and synthesized the final health report on Turn 2 (**`95.6%` decode cache hit**, **`49.77 MB/tok` NVMe**, **`66.9%` PC RAM**).
 
 ---
 
@@ -237,7 +237,7 @@ Technical report: [`SlabLLM_Technical_Report_v3.9_EN.pdf`](docs/reports/SlabLLM_
 3. **Adaptive MoE Expert Cache + Block-Grouped Prefill** — LFU-Decay + layer-weighted victim selection + Q=8 async Direct-I/O batching + grouping prompt tokens by shared expert ID (reading each activated expert at most once per layer → **+36% faster prefill than `llama.cpp b13559`** on `Qwen3-30B-A3B`).
 4. **Dense Models > RAM Without Magic Claims** — Double-buffered asynchronous Ping-Pong NVMe streaming overlapped with AVX-512 VNNI compute + **Lossless Prompt-Lookup Multi-Token Verification (`--speculate-k 4`)**: reads cold NVMe layers **once** to greedily verify up to `5` tokens simultaneously (**÷5.7 to ÷10 NVMe I/O per token, ×1.85 to ×4.15 decode speedup, bit-identical output**).
 5. **Hardware AVX-512 VNNI (`_mm512_dpbusd_epi32`) + Lock-Free Worker Pool** — `Q4_K × Q8_K` and `Q6_K × Q8_K` verified against scalar reference (`0.10%` and `0.23%` relative error via `slab-core self-test`), plus `F32`, `F16`, `BF16`, `Q4_0`, `Q5_0`, `Q8_0`, `Q5_K`.
-6. **Built-In OpenAI + MCP Tool-Calling Server (`slab-core serve`)** — Loopback-hardened HTTP/1.1 server (`GET /health`, `GET /v1/models`, `POST /v1/chat/completions` JSON & SSE) with native `<tool_call>` parsing into standard OpenAI `tool_calls`, verified live against **[Unified-Memory MCP](https://github.com/MlkBlk-IT/unified-agent-env)** and integrated as a first-class engine in **[SlabStudio](https://github.com/MlkBlk-IT/AVX512-Studio)**.
+6. **Built-In OpenAI + MCP Tool-Calling Server (`slab-core serve`)** — Loopback-hardened HTTP/1.1 server (`GET /health`, `GET /v1/models`, `POST /v1/chat/completions` JSON & SSE) with native `<tool_call>` parsing into standard OpenAI `tool_calls`, verified live against **[Unified-Memory MCP](https://github.com/MlkBlk-IT/unified-agent-env)** and integrated as a first-class engine in **[SlabLLM Studio](https://github.com/MlkBlk-IT/AVX512-Studio)**.
 
 ---
 
@@ -289,16 +289,16 @@ slab-core serve Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf --port 1236 --max-sys-r
 ### Roadmap to Universal Open-Weight Coverage (`v1.1` → `v1.2`)
 Rather than manually rewriting 60+ rapidly evolving model graphs in Rust, **`v1.1`** brings the `SlabLLM` Direct-I/O + bounded-RAM allocator directly to an upstream **`ggml` / `llama.cpp` (MIT)** backend patch — unlocking **100% of open-weight families** (`Qwen`, `Meta Llama`, `GPT-OSS`, `Kimi`, `Mistral/Mixtral`, `DeepSeek V2/V3/R1`, `LFM2`, `GLM-4`, `Gemma 2/3/4`, `Inkling`, `Nemotron-H`, `Granite`, `Phi`, `Ernie`, `Laguna`, `MiniMax`) and **all quantizations including `MXFP4` and `IQ1..IQ4`** across **Windows AVX-512, macOS Metal/Apple Silicon, and Linux**.
 
-*(Inside **[SlabStudio](https://github.com/MlkBlk-IT/AVX512-Studio)**, `SlabLLM` is already wired as a native `EngineAdapter` with automatic fallback to `llama.cpp` for models outside `v1.0`'s native list.)*
+*(Inside **[SlabLLM Studio](https://github.com/MlkBlk-IT/AVX512-Studio)**, `SlabLLM` is already wired as a native `EngineAdapter` with automatic fallback to `llama.cpp` for models outside `v1.0`'s native list.)*
 
 ---
 
 ## Part of the MlkBlk-IT Unified Local-First AI Ecosystem
 
 - **[SlabLLM](https://github.com/MlkBlk-IT/SlabLLM)** *(MIT)* — Direct-I/O NVMe + Bounded-RAM CPU LLM Runtime (this repo)
-- **[Smart MCP Router](https://github.com/MlkBlk-IT/Smart-MCP-Router)** *(MIT)* — 4-Tool Frozen-Prefix Local MCP Meta-Router (`2,158 B` KV-locked prefix, `99.1%` token savings)
-- **[Unified Memory MCP](https://github.com/MlkBlk-IT/Unified-Memory-MCP)** *(MIT)* — Shared Multi-Agent SQLite FTS5 + Qdrant 384D ONNX Memory Bus (`1.21 ms` p50, `48.6 MB` RSS, live-verified with SlabLLM)
-- **[SlabStudio](https://github.com/MlkBlk-IT/AVX512-Studio)** — Windows Desktop AI Workstation & Always-On Gateway powered by SlabLLM
+- **[Smart MCP Router](https://github.com/MlkBlk-IT/Smart-MCP-Router)** *(MIT)* — 6-Tool Frozen-Prefix Local MCP Meta-Router (`2,979 B` KV-locked prefix, `98.8%` startup schema reduction versus the documented 121-tool config)
+- **[Unified Memory MCP](https://github.com/MlkBlk-IT/Unified-Memory-MCP)** *(MIT)* — Shared Multi-Agent SQLite FTS5 + Qdrant 384D ONNX Memory Bus (`1.18–1.21 ms` p50, `48.6 MB` RSS, live-verified with SlabLLM)
+- **[SlabLLM Studio](https://github.com/MlkBlk-IT/AVX512-Studio)** — Windows Desktop AI Workstation & Always-On Gateway powered by SlabLLM
 - **[ACT-AI](https://github.com/MlkBlk-IT/ACT-AI)** — Local AI Model Discovery, Hardware Fit & Supply-Chain Auditor (`Grade A–F`)
 - **[Aurora](https://github.com/MlkBlk-IT/aurora-android)** — Native Kotlin/Compose Android Client for Hermes Agent
 
@@ -316,8 +316,8 @@ Rather than manually rewriting 60+ rapidly evolving model graphs in Rust, **`v1.
 Part of the **[MlkBlk-IT local-first AI stack](https://github.com/MlkBlk-IT)** — CPU-only, 0 GPU, verified runtime numbers.
 
 - **[SlabLLM](https://github.com/MlkBlk-IT/SlabLLM)** `v5.1.0` — bounded-RAM NVMe MoE engine (`+30.6%` prefill, `75.90%` hit rate)
-- **[SlabStudio](https://github.com/MlkBlk-IT/AVX512-Studio)** `v6.4.1` — CPU-first Windows LLM workstation & gateway
-- **[Smart-MCP-Router](https://github.com/MlkBlk-IT/Smart-MCP-Router)** `v3.5.0` — `99.1%` MCP token savings
+- **[SlabLLM Studio](https://github.com/MlkBlk-IT/AVX512-Studio)** `v6.4.1` — CPU-first Windows LLM workstation & gateway
+- **[Smart-MCP-Router](https://github.com/MlkBlk-IT/Smart-MCP-Router)** `v3.5.0` — `98.8%` startup schema reduction versus the documented 121-tool config
 - **[Unified-Memory-MCP](https://github.com/MlkBlk-IT/Unified-Memory-MCP)** `v1.0.0` — shared memory bus (`SQLite FTS5` + `Qdrant 384D`)
 - **[ACT-AI](https://github.com/MlkBlk-IT/ACT-AI)** `v3.3.1 Free Complete` — `3,066` open-weights catalog & supply-chain audit
 

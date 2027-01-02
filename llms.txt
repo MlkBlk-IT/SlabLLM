@@ -22,8 +22,8 @@
 ## Ecosystem (16 active repositories)
 - [https://github.com/MlkBlk-IT/MlkBlk-IT](https://github.com/MlkBlk-IT/MlkBlk-IT) — profile, unified overview, FR + EN README
 - [https://github.com/MlkBlk-IT/SlabLLM](https://github.com/MlkBlk-IT/SlabLLM) — v5.1.0 (MIT) bounded-RAM NVMe Direct-I/O MoE inference engine inside llama.cpp/ggml
-- [https://github.com/MlkBlk-IT/AVX512-Studio](https://github.com/MlkBlk-IT/AVX512-Studio) — SlabStudio v6.4.1, CPU-first Windows LLM workstation (embeds SlabLLM v5.1.0)
-- [https://github.com/MlkBlk-IT/Smart-MCP-Router](https://github.com/MlkBlk-IT/Smart-MCP-Router) — v3.5.0 (MIT) local MCP meta-router, 99.1% token savings
+- [https://github.com/MlkBlk-IT/AVX512-Studio](https://github.com/MlkBlk-IT/AVX512-Studio) — SlabLLM Studio v6.4.1, CPU-first Windows LLM workstation (embeds SlabLLM v5.1.0)
+- [https://github.com/MlkBlk-IT/Smart-MCP-Router](https://github.com/MlkBlk-IT/Smart-MCP-Router) — v3.5.0 (MIT) local MCP meta-router, 98.8% startup schema reduction versus the documented 121-tool config
 - [https://github.com/MlkBlk-IT/Unified-Memory-MCP](https://github.com/MlkBlk-IT/Unified-Memory-MCP) — v1.0.0 (MIT) shared multi-agent memory bus, SQLite FTS5 + Qdrant 384D ONNX
 - [https://github.com/MlkBlk-IT/ACT-AI](https://github.com/MlkBlk-IT/ACT-AI) — v3.3.1 (Free Complete), 3,066 open-weights models catalog + supply-chain audit
 - [https://github.com/MlkBlk-IT/ViaRoma](https://github.com/MlkBlk-IT/ViaRoma) — ALPHA OpenAI-compatible MCP + API router (Python/FastAPI)
